@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBITAL, agencia espacial sin motor</title>
+<meta name="description" content="Viajamos a seis mundos sin usar motor: un empujón al salir y el resto lo hace la gravedad. Explora el mapa estelar.">
+<meta name="theme-color" content="#0c2443">
+<meta property="og:title" content="ORBITAL, agencia espacial sin motor"><meta property="og:description" content="Viajamos a seis mundos sin usar motor: un empujón al salir y el resto lo hace la gravedad. Explora el mapa estelar."><meta property="og:type" content="website">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
+<link rel="stylesheet" href="/src/estilos.css">
+<script>document.documentElement.classList.add('js','iniciando')</script>
+<script type="module" src="/src/main.ts" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="mapa" data-escena="mapa" style="--fondo:#0c2443;--tinta:#e9f0ee;--holo:#bfe0f5">
+<div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
+<canvas id="universo" aria-hidden="true"></canvas>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><circle r="3.5" fill="var(--holo)"/></svg>
+<div id="cabecera">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <a class="marca" href="/" aria-label="ORBITAL, volver al mapa">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
+      <span>ORBITAL</span>
+    </a>
+    
+    <nav aria-label="Principal">
+      <a href="/" aria-current="page">Mapa</a>
+      <a href="/gravedad/">Lanzar una sonda</a>
+    </nav>
+  </header>
+</div>
+<main id="contenido" tabindex="-1">
+  <section class="portada" data-pose="mapa" aria-labelledby="titulo">
+    <h1 class="gigante" id="titulo" aria-label="ORBITAL"><span aria-hidden="true">O</span><span aria-hidden="true">R</span><span aria-hidden="true">B</span><span aria-hidden="true">I</span><span aria-hidden="true">T</span><span aria-hidden="true">A</span><span aria-hidden="true">L</span></h1>
+    <div class="lema">
+      <p class="titular">Caemos hacia otros mundos.</p>
+    </div>
+    <nav class="mundos-mapa" aria-label="Mapa estelar">
+      <ul><li><a class="astro" href="/brasa/" data-i="0"><b>Brasa</b></a></li><li><a class="astro" href="/salina/" data-i="1"><b>Salina</b></a></li><li><a class="astro" href="/marea/" data-i="2"><b>Marea</b></a></li><li><a class="astro" href="/herrumbre/" data-i="3"><b>Herrumbre</b></a></li><li><a class="astro" href="/coloso/" data-i="4"><b>Coloso</b></a></li><li><a class="astro" href="/escarcha/" data-i="5"><b>Escarcha</b></a></li></ul>
+    </nav>
+    <div class="ficha holo" id="ficha" aria-hidden="true"><strong></strong><dl><div><dt>Gravedad</dt><dd></dd></div><div><dt>Temperatura</dt><dd></dd></div><div><dt>Un año dura</dt><dd></dd></div></dl></div>
+    <p class="pista">Elige un mundo.</p>
+  </section>
+  <section class="metodo" data-pose="cenit">
+    <h2 class="titular">Orbitar es caer sin tocar el suelo.</h2>
+  </section>
+  <section class="indice" data-pose="cenit" aria-labelledby="t-mundos">
+    <h2 class="solo-lectores" id="t-mundos">Seis mundos, del más cercano a Áncora al más lejano</h2>
+    <ul><li style="--punto:#ff9a6b"><a href="/brasa/" data-i="0"><span class="nombre" style="--peso:397">Brasa</span><span class="g">1,12 g</span></a></li><li style="--punto:#ffd3cd"><a href="/salina/" data-i="1"><span class="nombre" style="--peso:373">Salina</span><span class="g">0,71 g</span></a></li><li style="--punto:#7fe0d0"><a href="/marea/" data-i="2"><span class="nombre" style="--peso:387">Marea</span><span class="g">0,93 g</span></a></li><li style="--punto:#f0a56c"><a href="/herrumbre/" data-i="3"><span class="nombre" style="--peso:340">Herrumbre</span><span class="g">0,38 g</span></a></li><li style="--punto:#dfe0a0"><a href="/coloso/" data-i="4"><span class="nombre" style="--peso:440">Coloso</span><span class="g">2,53 g</span></a></li><li style="--punto:#dfe7ff"><a href="/escarcha/" data-i="5"><span class="nombre" style="--peso:280">Escarcha</span><span class="g">0,12 g</span></a></li></ul>
+  </section>
+  <section class="invita" data-pose="cenit">
+    <i class="espera" aria-hidden="true"></i>
+    <h2 class="titular">Hay una sonda esperando.</h2>
+    <a class="boton" href="/gravedad/">Lanzar una sonda</a>
+  </section>
+  <footer class="pie">
+    <p>ORBITAL es una agencia ficticia.</p>
+  </footer>
+</main>
+<p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>
+</body>
+</html>

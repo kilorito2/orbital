@@ -1,0 +1,25 @@
+{
+  "name": "orbital",
+  "version": "1.0.0",
+  "description": "ORBITAL, una agencia espacial ficticia",
+  "scripts": {
+    "paginas": "node scripts/paginas.mjs",
+    "dev": "npm run paginas && vite",
+    "build": "npm run paginas && tsc && vite build",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "gsap": "^3.15.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "private": true
+}

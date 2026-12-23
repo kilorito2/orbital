@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Herrumbre | ORBITAL</title>
+<meta name="description" content="Todo lo que aterriza aquí acaba del mismo color. Gravedad 0,38 g, −58 °C. Misión Pala.">
+<meta name="theme-color" content="#dd9c66">
+<meta property="og:title" content="Herrumbre | ORBITAL"><meta property="og:description" content="Todo lo que aterriza aquí acaba del mismo color. Gravedad 0,38 g, −58 °C. Misión Pala."><meta property="og:type" content="website">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
+<link rel="stylesheet" href="/src/estilos.css">
+<script>document.documentElement.classList.add('js','iniciando')</script>
+<script type="module" src="/src/main.ts" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="mundo claro" data-escena="mundo" data-i="3" style="--fondo:#dd9c66;--tinta:#2b0f04;--holo:#481302">
+<div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
+<canvas id="universo" aria-hidden="true"></canvas>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><circle r="3.5" fill="var(--holo)"/></svg>
+<div id="cabecera">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <a class="marca" href="/" aria-label="ORBITAL, volver al mapa">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
+      <span>ORBITAL</span>
+    </a>
+    <nav class="riel" aria-label="Mundos, por distancia a Áncora"><i class="riel-sol" aria-hidden="true"></i><a href="/brasa/" style="left:8.2%;--p:5.0px"><span>Brasa</span></a><a href="/salina/" style="left:28.3%;--p:5.4px"><span>Salina</span></a><a href="/marea/" style="left:40.4%;--p:5.8px"><span>Marea</span></a><a href="/herrumbre/" style="left:54.3%;--p:6.2px" aria-current="page"><span>Herrumbre</span></a><a href="/coloso/" style="left:79.2%;--p:12.6px"><span>Coloso</span></a><a href="/escarcha/" style="left:100.0%;--p:7.0px"><span>Escarcha</span></a></nav>
+    <nav aria-label="Principal">
+      <a href="/">Mapa</a>
+      <a href="/gravedad/">Lanzar una sonda</a>
+    </nav>
+  </header>
+</div>
+<main id="contenido" tabindex="-1">
+  <section class="llegada" data-pose="mundo" aria-labelledby="titulo">
+    <div class="globo" id="globo" tabindex="0" role="img" aria-label="Globo de Herrumbre. Gíralo con las flechas del teclado o arrastrando."></div>
+    <div class="presenta">
+      <h1 id="titulo" style="--peso:340;--k:0.65">Herrumbre</h1>
+      <p class="titular">Todo lo que aterriza aquí acaba del mismo color.</p>
+      <p class="texto">Un desierto de óxido con cañones donde cabría un país. Cada nueve años, una sola tormenta de polvo lo cubre entero durante meses. Cuando se despeja, las dunas ya son otras.</p>
+    </div>
+    <div class="proyector">
+      <div class="selector" role="group" aria-label="Proyectar un holograma"><button type="button" data-k="0" aria-pressed="false" aria-controls="holo-0">Dunas</button><button type="button" data-k="1" aria-pressed="false" aria-controls="holo-1">Atmósfera</button><button type="button" data-k="2" aria-pressed="false" aria-controls="holo-2">Interior</button></div>
+      <article class="holo panel" id="holo-0" data-lat="14" data-lon="-30"><h2>Dunas</h2><p class="cifra">600 m</p><p>Con tan poca gravedad, la arena se apila más alto antes de caer. Avanzan un palmo al día y ya han enterrado dos de nuestros vehículos.</p></article><article class="holo panel" id="holo-1" data-lat="47" data-lon="-24"><h2>Atmósfera</h2><p class="cifra">0,8 % de la terrestre</p><p>Es tan tenue que un vendaval de 100 km/h apenas te movería la manga. El polvo, en cambio, sube a 60 km de altura.</p></article><article class="holo panel" id="holo-2" data-lat="-10" data-lon="-36" data-interior><h2>Interior</h2><p class="cifra">Hielo a 9 m</p><p>Bajo el óxido hay agua congelada en casi todo el hemisferio norte. Es la razón por la que volvemos.</p></article>
+    </div>
+  </section>
+  <section class="cifras vuelo ida" aria-labelledby="t-ida">
+    <h2 class="solo-lectores" id="t-ida">Sobrevuelo de Herrumbre</h2>
+    <dl>
+      <div class="dato mayor" data-dato="g"><dt>Gravedad en superficie</dt><dd style="--peso:340">0,38 g</dd></div>
+      <div class="dato holo" data-dato="radio"><dt>Radio</dt><dd>3.377 km</dd><dd class="apunte">Darle la vuelta entera son 21.216 km. Es lo que estás haciendo.</dd></div>
+      <div class="dato holo" data-dato="temp"><dt>Temperatura media</dt><dd>−58 °C</dd><dd class="apunte">Un invierno en el centro de la Antártida.</dd></div>
+    </dl>
+  </section>
+  <section class="superficie" aria-labelledby="t-suelo">
+    <h2 class="solo-lectores" id="t-suelo">Desde la superficie de Herrumbre</h2>
+    <figure class="suelo holo"><img src="/vistas/herrumbre.webp" srcset="/vistas/herrumbre-800.webp 800w, /vistas/herrumbre.webp 1344w" sizes="(max-width: 860px) 100vw, 46vw" width="1344" height="756" loading="lazy" decoding="async" alt="Borde del cañón mayor, víspera de tormenta."><figcaption>Borde del cañón mayor, víspera de tormenta.</figcaption></figure>
+  <div class="caida" data-g="0.38">
+    <div class="caida-texto">
+      <h2 class="titular" id="t-caida">Suelta algo desde diez metros.</h2>
+      <p>En la Tierra tarda 1,43 segundos en llegar al suelo. En Herrumbre tarda 2,32.</p>
+      <button class="boton" type="button">Soltar</button>
+      <div class="bascula"><label for="peso">Si en la Tierra la báscula marca</label> <span><input id="peso" type="number" inputmode="decimal" min="1" max="400" value="70"> kg,</span> <span>aquí marcaría <output for="peso">26,6 kg</output>.</span></div>
+    </div>
+    <div class="tubos" aria-hidden="true">
+      <div class="tubo"><i></i><b>0,00 s</b><span>Tierra</span></div>
+      <div class="tubo aqui"><i></i><b>0,00 s</b><span>Herrumbre</span></div>
+    </div>
+  </div>
+  <div class="viaje">
+    <h2 class="titular" id="t-viaje">Misión Pala</h2>
+    <p class="texto">Excavan un pozo de once metros hasta el hielo. Van por el octavo y el polvo lo ha llenado cinco veces.</p>
+    <dl><div><dt>Estado</dt><dd>En superficie</dd></div><div><dt>Viaje de ida</dt><dd>331 días</dd></div><div><dt>A bordo</dt><dd>7 personas</dd></div></dl>
+  </div>
+  </section>
+  <section class="cifras vuelo vuelta" aria-labelledby="t-vuelta">
+    <h2 class="solo-lectores" id="t-vuelta">Escape de Herrumbre</h2>
+    <dl>
+      <div class="dato holo" data-dato="dia"><dt>Un día dura</dt><dd>25 horas</dd><dd class="apunte">Casi como en casa. Es lo único que se le parece.</dd></div>
+      <div class="dato suelto" data-dato="escape"><dt>Velocidad para escapar</dt><dd data-v="5,0 km/s">5,0 km/s</dd><dd class="apunte">Un poco menos y vuelves a caer.</dd></div>
+      <div class="dato holo" data-dato="anio"><dt>Un año dura</dt><dd>676 días</dd><dd class="apunte">Es lo que tarda en cerrar su órbita.</dd></div>
+      <div class="dato holo" data-dato="ua"><dt>Distancia a Áncora</dt><dd>1,40 UA</dd><dd class="apunte">Su luz tarda 12 minutos en llegar hasta Herrumbre.</dd></div>
+    </dl>
+  </section>
+  <p class="altimetro" aria-hidden="true">Altitud <b>0 km</b></p>
+  <section class="siguiente" data-pose="asoma" data-i="4" style="--fondo:#2d3819;--tinta:#f3f3dc;--holo:#e2ec9e">
+    <a href="/coloso/"><span>Seguir cayendo hacia</span> <strong style="--peso:440">Coloso</strong></a>
+  </section>
+</main>
+<p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>
+</body>
+</html>
