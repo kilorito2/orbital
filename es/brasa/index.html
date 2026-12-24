@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brasa | ORBITAL</title>
+<meta name="description" content="Un mundo que todavía no termina de cuajar. Gravedad 1,12 g, 1.130 °C. Misión Yunque.">
+<meta name="theme-color" content="#3f110d">
+<meta property="og:title" content="Brasa | ORBITAL"><meta property="og:description" content="Un mundo que todavía no termina de cuajar. Gravedad 1,12 g, 1.130 °C. Misión Yunque."><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="ORBITAL">
+<meta property="og:image" content="/compartir/brasa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Brasa | ORBITAL"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
+<link rel="stylesheet" href="/src/estilos.css">
+<script>document.documentElement.classList.add('js','iniciando')</script>
+<script type="module" src="/src/main.ts" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="mundo" data-escena="mundo" data-i="0" style="--fondo:#3f110d;--tinta:#ffe9dc;--holo:#ffb48c">
+<div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
+<canvas id="universo" aria-hidden="true"></canvas>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><line class="marcas"/><line class="filo"/><circle r="3.5" fill="var(--holo)"/></svg>
+<div id="cabecera">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <a class="marca" href="/es/" aria-label="ORBITAL, volver al mapa">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
+      <span>ORBITAL</span>
+    </a>
+    <nav class="riel" aria-label="Mundos, por distancia a Áncora"><i class="riel-sol" aria-hidden="true"></i><a href="/es/brasa/" style="left:8.2%;--p:5.0px" aria-current="page"><span>Brasa</span></a><a href="/es/salina/" style="left:28.3%;--p:5.4px"><span>Salina</span></a><a href="/es/marea/" style="left:40.4%;--p:5.8px"><span>Marea</span></a><a href="/es/herrumbre/" style="left:54.3%;--p:6.2px"><span>Herrumbre</span></a><a href="/es/coloso/" style="left:79.2%;--p:12.6px"><span>Coloso</span></a><a href="/es/escarcha/" style="left:100.0%;--p:7.0px"><span>Escarcha</span></a></nav>
+    <nav aria-label="Principal">
+      <a href="/es/">Mapa</a>
+      <a href="/es/gravedad/">Lanzar una sonda</a>
+      <button class="sonido" type="button" aria-pressed="false" ><span>Sonido</span><i></i><i></i><i></i><i></i></button>
+      <a class="idioma" href="/brasa/" hreflang="en" lang="en" aria-label="English"><span>English</span><abbr>EN</abbr></a>
+    </nav>
+  </header>
+</div>
+<main id="contenido" tabindex="-1">
+  <section class="llegada" data-pose="mundo" aria-labelledby="titulo">
+    <div class="globo" id="globo" tabindex="0" role="img" aria-label="Globo de Brasa. Gíralo con las flechas del teclado o arrastrando."></div>
+    <div class="presenta">
+      <h1 id="titulo" style="--peso:397;--k:1.06">Brasa</h1>
+      <p class="titular">Un mundo que todavía no termina de cuajar.</p>
+      <p class="texto">Siempre muestra la misma cara a la estrella. De ese lado la roca es líquida; del otro se enfría, se quiebra y vuelve a fundirse. No hay un mapa de Brasa que dure más de un mes.</p>
+    </div>
+    <div class="proyector">
+      <div class="selector" role="group" aria-label="Proyectar un holograma"><button type="button" data-k="0" aria-pressed="false" aria-controls="holo-0">Corteza</button><button type="button" data-k="1" aria-pressed="false" aria-controls="holo-1">Atmósfera</button><button type="button" data-k="2" aria-pressed="false" aria-controls="holo-2">Interior</button></div>
+      <article class="holo panel" id="holo-0" data-lat="18" data-lon="-28"><h2>Corteza</h2><p class="cifra">3 km</p><p>Es el grosor medio del suelo firme. Debajo hay un océano de magma que lo empuja, y las placas chocan a la velocidad de una persona al caminar.</p></article><article class="holo panel" id="holo-1" data-lat="47" data-lon="-24"><h2>Atmósfera</h2><p class="cifra">Lluvia de roca</p><p>El mineral se evapora en el lado diurno y se condensa en el nocturno. Allí cae en forma de arena caliente.</p></article><article class="holo panel" id="holo-2" data-lat="-8" data-lon="-34" data-interior><h2>Interior</h2><p class="cifra">61 % hierro</p><p>Un núcleo enorme para su tamaño. La marea de Áncora lo amasa sin descanso, y ese calor es el que mantiene viva la superficie.</p></article>
+    </div>
+  </section>
+  <section class="cifras vuelo ida" aria-labelledby="t-ida">
+    <h2 class="solo-lectores" id="t-ida">Sobrevuelo de Brasa</h2>
+    <dl>
+      <div class="dato mayor" data-dato="g"><dt>Gravedad en superficie</dt><dd style="--peso:397">1,12 g</dd></div>
+      <div class="dato holo" data-dato="radio"><dt>Radio</dt><dd>5.989 km</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:39.5%" class="este"></i><i style="left:36.1%"></i><i style="left:42.9%"></i><i style="left:25.3%"></i><i style="left:100.0%"></i><i style="left:0.0%"></i><i class="tierra" style="left:41.0%"></i><small style="left:41.0%">Tierra</small></span>Darle la vuelta entera son 37.628 km. Es lo que estás haciendo.</dd></div>
+      <div class="dato holo" data-dato="temp"><dt>Temperatura media</dt><dd>1.130 °C</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:100.0%" class="este"></i><i style="left:55.0%"></i><i style="left:50.3%"></i><i style="left:40.8%"></i><i style="left:29.9%"></i><i style="left:0.0%"></i><i class="tierra" style="left:50.0%"></i><small style="left:50.0%">Tierra</small></span>Se funde el cobre.</dd></div>
+    </dl>
+  </section>
+  <section class="superficie" aria-labelledby="t-suelo">
+    <h2 class="solo-lectores" id="t-suelo">Desde la superficie de Brasa</h2>
+  <div class="momento"><div class="momento-capa">
+    <p class="dicho" data-de="0.01" data-a="0.165">Aquí el sol no se mueve.</p><p class="dicho" data-de="0.19" data-a="0.345">Te mueves tú.</p><p class="dicho largo" data-de="0.4" data-a="0.57">Si te detienes, el amanecer también.</p><p class="dicho largo" data-de="0.7" data-a="0.9">Un poco más y el suelo ya es un mar.</p>
+    <dl class="mide" aria-hidden="true"><div><dt>Altura del sol</dt><dd data-mide></dd></div><div><dt>Recorrido</dt><dd data-mide></dd></div><div><dt>Suelo</dt><dd data-mide></dd></div></dl>
+  </div></div>
+    <figure class="suelo"><img src="/vistas/brasa.webp" srcset="/vistas/brasa-800.webp 800w, /vistas/brasa.webp 1344w" sizes="(max-width: 860px) 100vw, 46vw" width="1344" height="756" loading="lazy" decoding="async" alt="Orilla del terminador, a 4 km de la última colada."><figcaption>Orilla del terminador, a 4 km de la última colada.</figcaption></figure>
+  <div class="caida" data-g="1.12">
+    <div class="caida-texto">
+      <h2 class="titular" id="t-caida">Suelta algo desde diez metros.</h2>
+      <p>En la Tierra tarda 1,43 segundos en llegar al suelo. En Brasa tarda 1,35.</p>
+      <button class="boton" type="button">Soltar</button>
+      <div class="bascula"><label for="peso">Si en la Tierra la báscula marca</label> <span><input id="peso" type="number" inputmode="decimal" min="1" max="400" value="70"> kg,</span> <span>aquí marcaría <output for="peso">78,4 kg</output>.</span></div>
+    </div>
+    <div class="tubos" aria-hidden="true">
+      <div class="tubo"><i></i><b>0,00 s</b><span>Tierra</span></div>
+      <div class="tubo aqui"><i></i><b>0,00 s</b><span>Brasa</span></div>
+    </div>
+  </div>
+  <div class="viaje">
+    <h2 class="titular" id="t-viaje">Misión Yunque</h2>
+    <p class="texto">Tres sondas de cerámica cruzan el lado nocturno a 900 metros de altura. Cada una dura unas once horas. Es suficiente.</p>
+    <dl><div><dt>Estado</dt><dd>En vuelo</dd></div><div><dt>Viaje de ida</dt><dd>94 días</dd></div><div><dt>A bordo</dt><dd>Sin tripulación</dd></div></dl>
+  </div>
+  </section>
+  <section class="cifras vuelo vuelta" aria-labelledby="t-vuelta">
+    <h2 class="solo-lectores" id="t-vuelta">Escape de Brasa</h2>
+    <dl>
+      <div class="dato holo" data-dato="dia"><dt>Un día dura</dt><dd>39 días</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:100.0%" class="este"></i><i style="left:24.9%"></i><i style="left:17.4%"></i><i style="left:20.2%"></i><i style="left:0.0%"></i><i style="left:58.8%"></i><i class="tierra" style="left:19.3%"></i><small style="left:19.3%" class="ini">Tierra</small></span>Lo mismo que su año. Aquí el sol solo sale si te mueves tú.</dd></div>
+      <div class="dato suelto" data-dato="escape"><dt>Velocidad para escapar</dt><dd data-v="11,5 km/s">11,5 km/s</dd><dd class="apunte">Un poco menos y vuelves a caer.</dd></div>
+      <div class="dato holo" data-dato="anio"><dt>Un año dura</dt><dd>39 días</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:0.0%" class="este"></i><i style="left:21.9%"></i><i style="left:35.1%"></i><i style="left:50.2%"></i><i style="left:77.3%"></i><i style="left:100.0%"></i><i class="tierra" style="left:39.3%"></i><small style="left:39.3%">Tierra</small></span>Es lo que tarda en cerrar su órbita.</dd></div>
+      <div class="dato holo" data-dato="ua"><dt>Distancia a Áncora</dt><dd>0,21 UA</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:0.0%" class="este"></i><i style="left:21.9%"></i><i style="left:35.1%"></i><i style="left:50.2%"></i><i style="left:77.3%"></i><i style="left:100.0%"></i><i class="tierra" style="left:41.3%"></i><small style="left:41.3%">Tierra</small></span>Su luz tarda 1,7 minutos en llegar hasta Brasa.</dd></div>
+    </dl>
+  </section>
+  <p class="altimetro" aria-hidden="true">Altitud <b>0 km</b></p>
+  <section class="siguiente claro" data-pose="asoma" data-i="1" style="--fondo:#f1c9c4;--tinta:#3a121d;--holo:#7a1f38">
+    <a href="/es/salina/"><span>Seguir cayendo hacia</span> <strong style="--peso:373">Salina</strong></a>
+  </section>
+</main>
+<p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>
+</body>
+</html>

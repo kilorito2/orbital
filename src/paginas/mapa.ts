@@ -1,8 +1,9 @@
 import type { Universo } from '../escena/universo';
-import { mundos } from '../datos.mjs';
+import { mundosDe } from '../datos.mjs';
+import { idioma } from '../idioma';
 import { amortiguar, conRaton, limitar, quieto } from '../movimiento';
 import { apagarHaz, haz } from '../haz';
-import { estacion } from '../escena/kepler';
+import { portada as portada3 } from './portada';
 
 export function mapa(u: Universo | null): () => void {
   const fin: Array<() => void> = [];
@@ -20,7 +21,7 @@ export function mapa(u: Universo | null): () => void {
     foco = i; u.resaltado = i; lugar = -1;
     ficha.classList.remove('encendido');
     if (i < 0) return;
-    const m = mundos[i]!;
+    const m = mundosDe(idioma())[i]!;
     titulo.textContent = m.frase;
     [m.cifras.g, m.cifras.temp, m.cifras.anio].forEach((t, k) => (celdas[k]!.textContent = t));
     for (const el of [ficha, document.querySelector<SVGElement>('#haz')!]) el.style.setProperty('--holo', m.color.punto);
@@ -33,24 +34,10 @@ export function mapa(u: Universo | null): () => void {
     oir(a, 'pointerenter', () => enfocar(i)); oir(a, 'focus', () => enfocar(i));
     oir(a, 'pointerleave', () => enfocar(-1)); oir(a, 'blur', () => enfocar(-1));
   }
-  // En la lista, la cámara va a mirar cada mundo; al salir vuelve a la carta.
-  const lista = document.querySelector<HTMLElement>('.indice ul')!;
-  if (matchMedia('(min-width: 1100px)').matches) {
-    let mirando = -1, espera = 0;
-    const mirar = (i: number) => {
-      clearTimeout(espera);
-      // Un respiro: cruzar la lista con el ratón no debe marear.
-      espera = window.setTimeout(() => {
-        if (i === mirando) return;
-        mirando = i;
-        void u.ir(i < 0 ? { tipo: 'cenit' } : { tipo: 'asoma', i }, { dur: 1.1 });
-      }, i < 0 ? 220 : 110);
-    };
-    for (const a of lista.querySelectorAll<HTMLAnchorElement>('a')) { oir(a, 'pointerenter', () => mirar(Number(a.dataset.i))); oir(a, 'focus', () => mirar(Number(a.dataset.i))); }
-    oir(lista, 'pointerleave', () => mirar(-1)); oir(lista, 'focusout', (e: FocusEvent) => { if (!lista.contains(e.relatedTarget as Node)) mirar(-1); });
-    fin.push(() => clearTimeout(espera));
-  }
-  const espera = document.querySelector<HTMLElement>('.espera')!, invita = document.querySelector<HTMLElement>('.invita')!;
+  // El primer holograma traba la página un cuarto de segundo mientras el navegador prepara sus efectos: ese se abre y se cierra detrás del arranque.
+  const ensayo = () => { enfocar(2); setTimeout(() => { if (foco === 2 && !astros[2]!.matches(':hover, :focus')) enfocar(-1); }, 420); };
+  document.addEventListener('ensayo', ensayo, { once: true }); fin.push(() => document.removeEventListener('ensayo', ensayo));
+  fin.push(portada3(u));
 
   // Arrastrar gira la carta. En táctil solo el gesto horizontal: el vertical sigue siendo scroll.
   let tomado = false, px = 0, py = 0, recorrido = 0;
@@ -77,11 +64,9 @@ export function mapa(u: Universo | null): () => void {
   let frase = { left: 0, right: 0, top: 0, bottom: 0 };
   const medir = () => { cajas.forEach((c) => (c.w = c.a.querySelector('b')!.offsetWidth)); techo = letrero.offsetTop; const f = document.createRange(); f.selectNodeContents(portada.querySelector('.lema p')!); const q = f.getBoundingClientRect(); frase = { left: q.left, right: q.right, top: q.top + scrollY, bottom: q.bottom + scrollY }; };
   medir(); void document.fonts.ready.then(medir);
-  addEventListener('resize', medir); fin.push(() => removeEventListener('resize', medir));
+  addEventListener('resize', medir); document.addEventListener('traducido', medir); fin.push(() => { removeEventListener('resize', medir); document.removeEventListener('traducido', medir); });
 
-  let cerca = false, verPrevio = -1;
-  const io = new IntersectionObserver(([e]) => { cerca = e!.isIntersecting; espera.classList.toggle('visible', cerca); }, { rootMargin: '0px 0px -45% 0px' });
-  io.observe(invita); fin.push(() => io.disconnect());
+  let verPrevio = -1;
   /** Escribe solo si cambió: cada escritura de más obliga a recalcular la página. */
   const escrito = new Map<string, string>();
   const poner = (c: (typeof cajas)[number], k: string, val: string) => { const id = k + c.a.dataset.i; if (escrito.get(id) !== val) { escrito.set(id, val); c.a.style.setProperty(k, val); } };
@@ -90,7 +75,6 @@ export function mapa(u: Universo | null): () => void {
     // Primero todas las lecturas, después las escrituras. Al revés, el navegador recalcula la página en cada una.
     const alto = innerHeight, ancho = innerWidth, y0 = scrollY, ver = limitar(1 - y0 / (alto * 0.45));
     const fw = foco >= 0 ? ficha.offsetWidth : 0, fh = foco >= 0 ? ficha.offsetHeight : 0;
-    if (cerca) { const e = estacion(u.tiempo), q = u.proyectar(v.set(e.x, 0, e.z)); espera.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; }
     if (ver !== verPrevio) { verPrevio = ver; portada.style.setProperty('--ver', ver.toFixed(3)); }
     if (ver <= 0) { if (fuerza) { fuerza = 0; apagarHaz(); } return; }
     // Las etiquetas viven en el documento, así que se suma el scroll.
@@ -143,13 +127,15 @@ function nombrar(cajas: Nombre[], u: Universo, y0: number, techo: number, dt: nu
   cajas.forEach((c, i) => {
     const ancho = i === 4 ? 2.15 : 1, alto = i === 4 ? 1.3 : 1; // los anillos de Coloso también ocupan
     const base = c.r + 5, sobre = techo - 6 - ALTO - c.y - base; // justo por encima de ORBITAL, si el mundo asoma entre las letras
-    const lados = [[0, i === 4 ? c.r * (alto - 1) : 0], [0, -c.r * alto - 5 - ALTO - base], [c.r * ancho + 7 + c.w / 2, -ALTO / 2 - base], [-c.r * ancho - 7 - c.w / 2, -ALTO / 2 - base], [0, sobre]] as const;
+    const lados = [[0, i === 4 ? c.r * (alto - 1) : 0], [0, -c.r * alto - 5 - ALTO - base], [c.r * ancho + 7 + c.w / 2, -ALTO / 2 - base], [-c.r * ancho - 7 - c.w / 2, -ALTO / 2 - base], [0, sobre],
+      // En pantallas chicas los mundos se juntan: también vale correrse hacia un lado, arriba o abajo.
+      ...[-1, 1].flatMap((s) => [[s * (c.w / 2 + 2), 0], [s * (c.w / 2 + 2), -c.r * alto - 5 - ALTO - base]] as const)] as const;
     let mejor = 0, menos = Infinity, caja: [number, number, number, number] = [0, 0, 0, 0];
     lados.forEach(([dx, dy], k) => {
       const x = c.x + dx, y = c.y + base + dy, q: [number, number, number, number] = [x - c.w / 2, y, x + c.w / 2, y + ALTO];
-      let mal = k * 12 - (k === c.lado ? 60 : 0) + (q[0] < 6 || q[2] > innerWidth - 6 || (k === 4 && (sobre > lados[1]![1] || c.y - q[1] > c.r * 3.4)) ? 4000 : 0); // prefiere quedarse donde está
-      for (const o of puestos) mal += pisa(q, o);
-      cajas.forEach((o, j) => { if (j !== i) mal += pisa(q, [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r]) * 1.5; });
+      let mal = Math.min(k, 5) * 12 - (k === c.lado ? 60 : 0) + (q[0] < 6 || q[2] > innerWidth - 6 || (k === 4 && (sobre > lados[1]![1] || c.y - q[1] > c.r * 3.4)) ? 4000 : 0); // prefiere quedarse donde está
+      for (const o of puestos) mal += pisa(q, o) * 3;
+      cajas.forEach((o, j) => { if (j !== i) mal += pisa(q, [o.x - o.r - 3, o.y - o.r - 3, o.x + o.r + 3, o.y + o.r + 3]) * 3; });
       if (mal < menos) { menos = mal; mejor = k; caja = q; }
     });
     c.lado = mejor; puestos.push(caja);

@@ -2,12 +2,14 @@ import '@fontsource-variable/mona-sans/wdth.css';
 import { montar, type Escena } from './paginas/montar';
 import { navegar } from './navegacion';
 import { inicio } from './inicio';
+import { escuchar, iniciarSonido } from './sonido';
 
 /**
  * El texto ya está en el HTML. La escena 3D se pide después del primer pintado y,
  * si no hay WebGL, la página sigue funcionando como un sitio normal con enlaces.
  */
 const arranque = inicio();
+iniciarSonido();
 let escena: Escena = null;
 let limpiar = montar(null);
 
@@ -39,11 +41,12 @@ const cargar = async () => {
     if (!contexto) throw new Error('no hay WebGL 2');
     const u = new Universo(lienzo, contexto);
     await u.preparar((n) => arranque.avance(0.35 + n * 0.65));
-    Object.assign(lienzo, { universo: u }); // lo leen las pruebas de pruebas/ritmo.mjs
+    Object.assign(lienzo, { universo: u, escuchar }); // los leen las pruebas
     escena = u;
     limpiar();
     limpiar = montar(u);
     u.arrancar();
+    document.dispatchEvent(new Event('ensayo'));
     await arranque.cerrar(); // el primer cuadro, que es el pesado, queda detrás del arranque
     document.documentElement.classList.add('con-escena');
     arranque.salir();

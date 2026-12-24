@@ -12,3 +12,4 @@ export interface Mundo {
 export const GM: number;
 export const DIAS_POR_UNIDAD: number;
 export const mundos: Mundo[];
+export const mundosDe: (idioma: 'en' | 'es') => Mundo[];

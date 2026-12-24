@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lanza una sonda | ORBITAL</title>
-<meta name="description" content="Simulación de gravedad: lanza una sonda desde la Estación Cero y mira cómo cae entre seis mundos.">
+<title>Launch a probe | ORBITAL</title>
+<meta name="description" content="Gravity simulation: launch a probe from Station Zero and watch it fall among six worlds.">
 <meta name="theme-color" content="#0c2443">
-<meta property="og:title" content="Lanza una sonda | ORBITAL"><meta property="og:description" content="Simulación de gravedad: lanza una sonda desde la Estación Cero y mira cómo cae entre seis mundos."><meta property="og:type" content="website">
+<meta property="og:title" content="Launch a probe | ORBITAL"><meta property="og:description" content="Gravity simulation: launch a probe from Station Zero and watch it fall among six worlds."><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="ORBITAL">
+<meta property="og:image" content="/compartir/gravedad.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Launch a probe | ORBITAL"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
@@ -17,18 +18,20 @@
 <body class="gravedad" data-escena="gravedad" style="--fondo:#0c2443;--tinta:#e9f0ee;--holo:#bfe0f5">
 <div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
 <canvas id="universo" aria-hidden="true"></canvas>
-<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><circle r="3.5" fill="var(--holo)"/></svg>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><line class="marcas"/><line class="filo"/><circle r="3.5" fill="var(--holo)"/></svg>
 <div id="cabecera">
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#contenido">Skip to content</a>
   <header class="barra">
-    <a class="marca" href="/" aria-label="ORBITAL, volver al mapa">
+    <a class="marca" href="/" aria-label="ORBITAL, back to the map">
       <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
       <span>ORBITAL</span>
     </a>
     
-    <nav aria-label="Principal">
-      <a href="/">Mapa</a>
-      <a href="/gravedad/" aria-current="page">Lanzar una sonda</a>
+    <nav aria-label="Main">
+      <a href="/">Map</a>
+      <a href="/gravedad/" aria-current="page">Launch a probe</a>
+      <button class="sonido" type="button" aria-pressed="false" ><span>Sound</span><i></i><i></i><i></i><i></i></button>
+      <a class="idioma" href="/es/gravedad/" hreflang="es" lang="es" aria-label="Español"><span>Español</span><abbr>ES</abbr></a>
     </nav>
   </header>
 </div>
@@ -36,18 +39,18 @@
   <section class="mesa" data-pose="cenit" aria-labelledby="titulo">
     <canvas id="trazos" aria-hidden="true"></canvas>
     <div class="mandos">
-      <h1 class="titular" id="titulo">Un empujón. El resto es caer.</h1>
-      <p class="ayuda">Tira de la sonda naranja y suéltala.</p>
+      <h1 class="titular" id="titulo">One push. The rest is falling.</h1>
+      <p class="ayuda">Pull the orange probe and let go.</p>
       <form id="lanzador">
-        <label>Rumbo <output id="o-rumbo">0°</output><input id="rumbo" type="range" min="-180" max="180" value="12" step="1"></label>
-        <label>Empujón <output id="o-fuerza">0</output><input id="fuerza" type="range" min="0" max="100" value="24" step="1"></label>
-        <div class="fila"><button class="boton" type="submit">Soltar</button><button class="boton suave" type="button" id="enjambre">Soltar 300</button></div>
+        <label>Heading <output id="o-rumbo">0°</output><input id="rumbo" type="range" min="-180" max="180" value="12" step="1"></label>
+        <label>Push <output id="o-fuerza">0</output><input id="fuerza" type="range" min="0" max="100" value="24" step="1"></label>
+        <div class="fila"><button class="boton" type="submit">Launch</button><button class="boton suave" type="button" id="enjambre">Launch 300</button></div>
       </form>
-      <dl class="lectura"><div><dt>Tiempo de vuelo</dt><dd id="l-dias">0 días</dd></div><div><dt>Velocidad</dt><dd id="l-vel">0 km/s</dd></div><div><dt>Rozó</dt><dd id="l-roce">Nada todavía</dd></div></dl>
-      <p class="parte" id="parte" role="status" aria-live="polite">Preparando la sonda.</p>
+      <dl class="lectura"><div><dt>Flight time</dt><dd id="l-dias">0 days</dd></div><div><dt>Speed</dt><dd id="l-vel">0 km/s</dd></div><div><dt>Flew close to</dt><dd id="l-roce">Nothing yet</dd></div></dl>
+      <p class="parte" id="parte" role="status" aria-live="polite">Preparing the probe.</p>
     </div>
     <ul class="nombres-mesa" aria-hidden="true"><li data-i="0">Brasa</li><li data-i="1">Salina</li><li data-i="2">Marea</li><li data-i="3">Herrumbre</li><li data-i="4">Coloso</li><li data-i="5">Escarcha</li></ul>
-    <p class="escala">Fuera de escala.</p>
+    <p class="escala">Not to scale.</p>
   </section>
 </main>
 <p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>

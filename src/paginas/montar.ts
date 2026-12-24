@@ -4,6 +4,8 @@ import { mundo } from './mundo';
 import { gravedad } from './gravedad';
 import { vuelo } from './vuelo';
 import { quieto } from '../movimiento';
+import { ambiente } from '../sonido';
+import { mundos } from '../datos.mjs';
 
 export type Escena = Universo | null;
 export type Limpiar = () => void;
@@ -13,16 +15,18 @@ const poseDe = (s: HTMLElement): Pose => {
   switch (s.dataset.pose) {
     case 'mundo': return { tipo: 'mundo', i };
     case 'asoma': return { tipo: 'asoma', i };
+    case 'tiro': case 'lista': return { tipo: 'asoma', i, plano: s.dataset.pose };
     case 'cenit': return { tipo: 'cenit' };
     default: return { tipo: 'mapa' };
   }
 };
-const igual = (a: Pose | null, b: Pose) => !!a && a.tipo === b.tipo && ('i' in a ? a.i : -1) === ('i' in b ? b.i : -1);
+const igual = (a: Pose | null, b: Pose) => !!a && a.tipo === b.tipo && ('i' in a ? a.i : -1) === ('i' in b ? b.i : -1) && ('plano' in a ? a.plano : '') === ('plano' in b ? b.plano : '');
 
 /** Conecta la página actual con la escena. `previa` indica que venimos de otra página sin recarga. */
 export function montar(u: Escena, previa?: string): Limpiar {
   const tipo = document.body.dataset.escena;
   const fin: Limpiar[] = [];
+  ambiente(tipo === 'mundo' ? mundos[Number(document.body.dataset.i)]!.id : 'carta');
   if (tipo === 'mapa') fin.push(mapa(u));
   const enVuelo = tipo === 'mundo' && !!u && !quieto();
   if (tipo === 'mundo') fin.push(mundo(u));
@@ -54,9 +58,10 @@ export function montar(u: Escena, previa?: string): Limpiar {
       if (igual(ultima, p)) return;
       const corte = primera && !ultima;
       ultima = p;
+      document.dispatchEvent(new CustomEvent('encuadre', { detail: mejor }));
       if (p.tipo === 'mundo') u.encarar(p.i);
       // Entre secciones opacas no hay continuidad que mostrar: corte directo.
-      void u.ir(p, { corte: corte || p.tipo === 'asoma' || (tipo === 'mundo' && p.tipo === 'mundo'), dur: 1.5 });
+      void u.ir(p, { corte: corte || (p.tipo === 'asoma' && !p.plano) || (tipo === 'mundo' && p.tipo === 'mundo'), dur: 1.5 });
     };
     u.cieloClaro(document.body.classList.contains('claro'));
     revisar();

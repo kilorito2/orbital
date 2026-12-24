@@ -22,7 +22,7 @@ precision highp float;
 varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vO;
 uniform sampler2D uColor, uNormal, uAux; uniform vec3 uSol, uAire, uCielo, uHolo; uniform float uTiempo, uBarrido, uNube, uLava, uAgua, uAmbiente, uAnillo, uListo, uLuz;
 uniform mat3 uGiro; uniform vec3 uCentro; uniform float uRadio;
-uniform sampler2D uFranjaC, uFranjaN, uFranjaA; uniform float uFranja; uniform sampler2D uAltura; uniform vec2 uRelieve; uniform float uRebote;
+uniform sampler2D uFranjaC, uFranjaN, uFranjaA; uniform float uFranja; uniform sampler2D uAltura; uniform vec2 uRelieve; uniform float uRebote, uGas;
 ${HOLO}
 void main(){
   vec3 V=normalize(cameraPosition-vP), G=normalize(vN); float nv=max(dot(G,V),0.);
@@ -35,6 +35,7 @@ void main(){
     if(m>0.){ c=mix(c,texture2D(uFranjaC,q).rgb,m); n4=mix(n4,vec4(texture2D(uFranjaN,q).rgb,texture2D(uFranjaA,q).g),m); }
   }
   vec3 N=normalize(uGiro*(n4.xyz*2.-1.)); vec3 L=normalize(uSol);
+  if(uGas>0.) N=normalize(mix(N,G,.45+.55*pow(1.-nv,2.))); // en el gas no hay laderas: el relieve de las nubes es suave y hacia el borde se pierde
   float gl=dot(G,L), dia=smoothstep(-.12,.32,gl), hueco=1., tapa=0.;
   // Dirección de la luz sobre el mapa: cuánto se corre la textura por cada radio que avanza el rayo.
   vec3 o=normalize(vO), Lo=L*uGiro; float st=max(length(o.xz),.05); vec3 E=vec3(o.z,0.,-o.x)/st; vec2 haciaL=vec2(dot(Lo,E)/(6.2831853*st),dot(Lo,cross(o,E))/3.14159265); float sube=dot(Lo,o);
@@ -58,7 +59,8 @@ void main(){
   if(uAgua>0.){ vec3 H=normalize(L+V); float e=pow(max(dot(N,H),0.),90.)*.75+pow(max(dot(N,H),0.),14.)*.16; col+=e*n4.a*uAgua*dia*(1.-nub)*vec3(1.,.95,.85); }
   float dn=max(gl,0.)*smoothstep(-.06,.1,gl); col=mix(col,(uLava>0.?vec3(.45,.33,.30):uAgua>0.?vec3(1.):c*.35+vec3(.62,.50,.38))*(dn*1.12+uAmbiente*.8),nub*.94);
   if(uLava>0.){ float k=n4.a*(.82+.18*sin(uTiempo*.7+vO.x*9.+vO.y*7.)); vec3 f=mix(vec3(.75,.10,.03),vec3(1.,.72,.30),smoothstep(.45,1.,k)); col=mix(col,f,k*uLava*(1.-nub*.7)); }
-  col+=uAire*pow(1.-nv,3.2)*(dia*.85+.04)*(1.-uRebote*.62);
+  if(uGas>0.){ col*=.8; col=mix(col,vec3(dot(col,vec3(.3,.6,.1))),-.12); col=col/(1.+.34*max(col-.42,0.)*2.2); col=mix(col,uAire*(dia*.62+.03),.62*pow(1.-nv,2.4)); } // las bandas claras no se queman, y el borde es bruma
+  col+=uAire*pow(1.-nv,3.2)*(dia*.85+.04)*(1.-uRebote*.62)*(1.-uGas*.7);
   gl_FragColor=vec4(col,uLuz);
 }`;
 

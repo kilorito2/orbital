@@ -2,6 +2,8 @@
  * Única fuente de datos: la usan el generador de páginas (Node) y la escena (navegador).
  * Se inventan distancia, gravedad y radio; todo lo demás se calcula, así los números cuadran.
  */
+import { REGION, mundosEn, ui } from './textos.mjs';
+
 const MASA_ESTRELLA = 0.8; // en soles
 const DIA_TIERRA = 365.25;
 
@@ -103,27 +105,38 @@ const base = [
   },
 ];
 
-const num = (v, d = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const calcular = (idioma) => {
+  const L = ui[idioma];
+  const num = (v, d = 0) => v.toLocaleString(REGION[idioma], { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
 
-export const mundos = base.map((m, i) => {
-  const anios = Math.sqrt(m.ua ** 3 / MASA_ESTRELLA);
-  const u = (Math.log(m.g) - Math.log(0.12)) / (Math.log(2.53) - Math.log(0.12)); // 0 liviano … 1 pesado
-  return {
-    ...m,
-    i,
-    /** A más gravedad, más peso en la letra. El ancho no cambia: así los seis nombres se leen como una familia. */
-    peso: Math.round(280 + u * 160),
-    cifras: {
-      g: `${num(m.g, 2)} g`,
-      temp: `${m.temp < 0 ? '−' : ''}${num(Math.abs(m.temp))} °C`,
-      anio: anios < 2 ? `${num(anios * DIA_TIERRA)} días` : `${num(anios, 1)} años`,
-      dia: m.dia,
-      escape: `${num(11.186 * Math.sqrt(m.g * m.radio), 1)} km/s`,
-      ua: `${num(m.ua, 2)} UA`,
-      radio: `${num(m.radio * 6371)} km`,
-      vuelta: `${num(m.radio * 6371 * 2 * Math.PI)} km`,
-      /** Lo que tarda la luz de Áncora: 499 segundos por unidad astronómica. */
-      luz: m.ua * 499 < 600 ? `${num((m.ua * 499) / 60, 1)} minutos` : `${num((m.ua * 499) / 60)} minutos`,
-    },
-  };
-});
+  return base.map((original, i) => {
+    const en = idioma === 'en' ? mundosEn[original.id] : {};
+    const m = { ...original, ...en, holos: original.holos.map((h, k) => ({ ...h, ...en.holos?.[k] })) };
+    const anios = Math.sqrt(m.ua ** 3 / MASA_ESTRELLA);
+    const u = (Math.log(m.g) - Math.log(0.12)) / (Math.log(2.53) - Math.log(0.12)); // 0 liviano … 1 pesado
+    return {
+      ...m,
+      i,
+      /** A más gravedad, más peso en la letra. El ancho no cambia: así los seis nombres se leen como una familia. */
+      peso: Math.round(280 + u * 160),
+      cifras: {
+        g: `${num(m.g, 2)} g`,
+        temp: `${m.temp < 0 ? '−' : ''}${num(Math.abs(m.temp))} °C`,
+        anio: anios < 2 ? L.dias(num(anios * DIA_TIERRA)) : L.anios(num(anios, 1)),
+        dia: m.dia,
+        escape: `${num(11.186 * Math.sqrt(m.g * m.radio), 1)} km/s`,
+        ua: `${num(m.ua, 2)} ${L.ua}`,
+        radio: `${num(m.radio * 6371)} km`,
+        vuelta: `${num(m.radio * 6371 * 2 * Math.PI)} km`,
+        /** Lo que tarda la luz de Áncora: 499 segundos por unidad astronómica. */
+        luz: m.ua * 499 < 600 ? L.minutos(num((m.ua * 499) / 60, 1)) : L.minutos(num((m.ua * 499) / 60)),
+      },
+    };
+  });
+};
+
+const porIdioma = { es: calcular('es'), en: calcular('en') };
+/** Los mundos con los textos y los números de un idioma. */
+export const mundosDe = (idioma) => porIdioma[idioma];
+/** Para la escena y las pruebas, que solo miran nombres y medidas. */
+export const mundos = porIdioma.es;
