@@ -1,6 +1,8 @@
 import type { Pose, Universo } from './escena/universo';
 import { T, gsap, quieto } from './movimiento';
 import { mundos } from './datos.mjs';
+import { traducir } from './traducir';
+import { ponerBoton, sonar } from './sonido';
 
 interface Opciones { antes: () => void; despues: (previa: string) => void; universo: () => Universo | null }
 
@@ -18,7 +20,9 @@ const pedir = (ruta: string) => {
   return p;
 };
 const normal = (p: string) => (p.endsWith('/') ? p : `${p}/`);
-const poseDe = (ruta: string): Pose => {
+const sinIdioma = (ruta: string) => normal(ruta).replace(/^\/es\//, '/');
+const poseDe = (completa: string): Pose => {
+  const ruta = sinIdioma(completa);
   const i = mundos.findIndex((m) => normal(ruta) === `/${m.id}/`);
   return i >= 0 ? { tipo: 'mundo', i } : normal(ruta) === '/gravedad/' ? { tipo: 'cenit' } : { tipo: 'mapa' };
 };
@@ -26,11 +30,30 @@ const poseDe = (ruta: string): Pose => {
 /** Cambia de página sin soltar el lienzo: la cámara cae mientras el texto se releva. */
 export function navegar(o: Opciones) {
   history.scrollRestoration = 'manual';
-  let turno = 0;
+  let turno = 0, aca = location.pathname, relevo = false; // relevo: el texto de una página está dando paso al de otra
   const alturas = new Map<string, number>();
 
-  const ir = async (ruta: string, atras = false) => {
+  const presentar = (doc: Document) => {
+    document.documentElement.lang = doc.documentElement.lang;
+    document.title = doc.title;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', doc.querySelector('meta[name=theme-color]')?.getAttribute('content') ?? '');
+  };
+  /** Misma página en el otro idioma: cambian las palabras y nada más. */
+  const cambiarIdioma = async (ruta: string) => {
+    if (relevo) return ir(ruta, true, true);
     const mio = ++turno;
+    let de: Document, a: Document;
+    try { [de, a] = await Promise.all([pedir(aca), pedir(ruta)]); } catch { location.href = ruta; return; }
+    if (mio !== turno) return;
+    aca = ruta;
+    presentar(a);
+    traducir(de, a);
+    document.querySelector('#aviso')!.textContent = document.title;
+  };
+
+  const ir = async (ruta: string, atras = false, traduce = false) => {
+    const mio = ++turno;
+    relevo = true;
     const u = o.universo();
     const previa = document.body.dataset.escena ?? '';
     const main = document.querySelector<HTMLElement>('#contenido')!;
@@ -47,22 +70,23 @@ export function navegar(o: Opciones) {
 
     o.antes();
     const cuerpo = doc.body;
-    document.title = doc.title;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', doc.querySelector('meta[name=theme-color]')?.getAttribute('content') ?? '');
+    presentar(doc);
     for (const k of Object.keys(document.body.dataset)) delete document.body.dataset[k];
     Object.assign(document.body.dataset, { ...cuerpo.dataset });
     document.body.className = cuerpo.className;
     document.body.style.cssText = cuerpo.style.cssText; // --fondo, --tinta y --holo se funden por CSS
     cab.innerHTML = doc.querySelector('#cabecera')!.innerHTML;
-    cab.removeAttribute('style');
+    cab.removeAttribute('style'); ponerBoton();
     main.innerHTML = doc.querySelector('#contenido')!.innerHTML;
+    aca = ruta; relevo = false;
     scrollTo({ top: atras ? alturas.get(ruta) ?? 0 : 0, behavior: 'instant' });
 
-    const corte = !u || quieto() || !seVe || (atras && (alturas.get(ruta) ?? 0) > innerHeight * 0.3);
+    const corte = !u || traduce || quieto() || !seVe || (atras && (alturas.get(ruta) ?? 0) > innerHeight * 0.3);
     if (u && pose.tipo === 'mundo') u.encarar(pose.i);
+    if (!corte) sonar('cae');
     const caida = u?.ir(pose, { corte });
     o.despues(previa);
-    main.focus({ preventScroll: true });
+    (traduce ? cab.querySelector<HTMLElement>('.idioma') ?? main : main).focus({ preventScroll: true });
     document.querySelector('#aviso')!.textContent = document.title;
     main.classList.add('entrando');
     // El texto entra antes de que la cámara termine de frenar: nadie espera la animación completa.
@@ -82,8 +106,11 @@ export function navegar(o: Opciones) {
     e.preventDefault();
     alturas.set(location.pathname, scrollY);
     history.pushState(null, '', a.pathname);
-    void ir(a.pathname);
+    // Cambiar de idioma no mueve a nadie de lugar: misma página, misma altura.
+    const traduce = a.classList.contains('idioma');
+    if (traduce) alturas.set(a.pathname, scrollY);
+    void (traduce ? cambiarIdioma(a.pathname) : ir(a.pathname));
   });
-  for (const ev of ['pointerover', 'focusin'] as const) document.addEventListener(ev, (e) => { const a = interno(e); if (a && a.pathname !== location.pathname) void pedir(a.pathname).catch(() => {}); });
-  addEventListener('popstate', () => void ir(location.pathname, true));
+  for (const ev of ['pointerover', 'focusin'] as const) document.addEventListener(ev, (e) => { const a = interno(e); if (a && a.pathname !== location.pathname) for (const r of a.classList.contains('idioma') ? [a.pathname, aca] : [a.pathname]) void pedir(r).catch(() => {}); });
+  addEventListener('popstate', () => void (location.pathname !== aca && sinIdioma(location.pathname) === sinIdioma(aca) ? cambiarIdioma(location.pathname) : ir(location.pathname, true)));
 }

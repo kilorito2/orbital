@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marea | ORBITAL</title>
-<meta name="description" content="El único sitio donde podrías quitarte el casco. Tres minutos. Gravedad 0,93 g, 17 °C. Misión Boya Nueve.">
+<meta name="description" content="The only place you could take your helmet off. For three minutes. Gravity 0.93 g, 17 °C. Buoy Nine mission.">
 <meta name="theme-color" content="#0a4549">
-<meta property="og:title" content="Marea | ORBITAL"><meta property="og:description" content="El único sitio donde podrías quitarte el casco. Tres minutos. Gravedad 0,93 g, 17 °C. Misión Boya Nueve."><meta property="og:type" content="website">
+<meta property="og:title" content="Marea | ORBITAL"><meta property="og:description" content="The only place you could take your helmet off. For three minutes. Gravity 0.93 g, 17 °C. Buoy Nine mission."><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="ORBITAL">
+<meta property="og:image" content="/compartir/marea.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Marea | ORBITAL"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
@@ -17,75 +18,81 @@
 <body class="mundo" data-escena="mundo" data-i="2" style="--fondo:#0a4549;--tinta:#e4f6ef;--holo:#a6f0dc">
 <div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
 <canvas id="universo" aria-hidden="true"></canvas>
-<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><circle r="3.5" fill="var(--holo)"/></svg>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><line class="marcas"/><line class="filo"/><circle r="3.5" fill="var(--holo)"/></svg>
 <div id="cabecera">
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#contenido">Skip to content</a>
   <header class="barra">
-    <a class="marca" href="/" aria-label="ORBITAL, volver al mapa">
+    <a class="marca" href="/" aria-label="ORBITAL, back to the map">
       <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
       <span>ORBITAL</span>
     </a>
-    <nav class="riel" aria-label="Mundos, por distancia a Áncora"><i class="riel-sol" aria-hidden="true"></i><a href="/brasa/" style="left:8.2%;--p:5.0px"><span>Brasa</span></a><a href="/salina/" style="left:28.3%;--p:5.4px"><span>Salina</span></a><a href="/marea/" style="left:40.4%;--p:5.8px" aria-current="page"><span>Marea</span></a><a href="/herrumbre/" style="left:54.3%;--p:6.2px"><span>Herrumbre</span></a><a href="/coloso/" style="left:79.2%;--p:12.6px"><span>Coloso</span></a><a href="/escarcha/" style="left:100.0%;--p:7.0px"><span>Escarcha</span></a></nav>
-    <nav aria-label="Principal">
-      <a href="/">Mapa</a>
-      <a href="/gravedad/">Lanzar una sonda</a>
+    <nav class="riel" aria-label="Worlds, by distance from Áncora"><i class="riel-sol" aria-hidden="true"></i><a href="/brasa/" style="left:8.2%;--p:5.0px"><span>Brasa</span></a><a href="/salina/" style="left:28.3%;--p:5.4px"><span>Salina</span></a><a href="/marea/" style="left:40.4%;--p:5.8px" aria-current="page"><span>Marea</span></a><a href="/herrumbre/" style="left:54.3%;--p:6.2px"><span>Herrumbre</span></a><a href="/coloso/" style="left:79.2%;--p:12.6px"><span>Coloso</span></a><a href="/escarcha/" style="left:100.0%;--p:7.0px"><span>Escarcha</span></a></nav>
+    <nav aria-label="Main">
+      <a href="/">Map</a>
+      <a href="/gravedad/">Launch a probe</a>
+      <button class="sonido" type="button" aria-pressed="false" ><span>Sound</span><i></i><i></i><i></i><i></i></button>
+      <a class="idioma" href="/es/marea/" hreflang="es" lang="es" aria-label="Español"><span>Español</span><abbr>ES</abbr></a>
     </nav>
   </header>
 </div>
 <main id="contenido" tabindex="-1">
   <section class="llegada" data-pose="mundo" aria-labelledby="titulo">
-    <div class="globo" id="globo" tabindex="0" role="img" aria-label="Globo de Marea. Gíralo con las flechas del teclado o arrastrando."></div>
+    <div class="globo" id="globo" tabindex="0" role="img" aria-label="Globe of Marea. Turn it with the arrow keys or by dragging."></div>
     <div class="presenta">
       <h1 id="titulo" style="--peso:387;--k:1.06">Marea</h1>
-      <p class="titular">El único sitio donde podrías quitarte el casco. Tres minutos.</p>
-      <p class="texto">Un océano de polo a polo, interrumpido por cadenas de islas. El aire se parece al nuestro, pero le falta oxígeno. Las olas dan la vuelta entera al planeta sin encontrar una costa que las pare.</p>
+      <p class="titular">The only place you could take your helmet off. For three minutes.</p>
+      <p class="texto">An ocean from pole to pole, broken by chains of islands. The air resembles ours but is short on oxygen. Waves travel all the way around the planet without finding a coast to stop them.</p>
     </div>
     <div class="proyector">
-      <div class="selector" role="group" aria-label="Proyectar un holograma"><button type="button" data-k="0" aria-pressed="false" aria-controls="holo-0">Océano</button><button type="button" data-k="1" aria-pressed="false" aria-controls="holo-1">Atmósfera</button><button type="button" data-k="2" aria-pressed="false" aria-controls="holo-2">Interior</button></div>
-      <article class="holo panel" id="holo-0" data-lat="2" data-lon="-30"><h2>Océano</h2><p class="cifra">96 % agua</p><p>En el hemisferio sur, una ola puede viajar ocho días sin tocar tierra. Las más altas que hemos medido llegaban a 40 metros.</p></article><article class="holo panel" id="holo-1" data-lat="47" data-lon="-24"><h2>Atmósfera</h2><p class="cifra">7 % oxígeno</p><p>Un tercio del que respiras ahora. Basta para encender una cerilla, no para mantener despierta a una persona.</p></article><article class="holo panel" id="holo-2" data-lat="-10" data-lon="-36" data-interior><h2>Interior</h2><p class="cifra">212 km de mar</p><p>A partir de cierta profundidad, la presión convierte el agua en hielo caliente. El fondo del océano es hielo, no roca.</p></article>
+      <div class="selector" role="group" aria-label="Project a hologram"><button type="button" data-k="0" aria-pressed="false" aria-controls="holo-0">Ocean</button><button type="button" data-k="1" aria-pressed="false" aria-controls="holo-1">Atmosphere</button><button type="button" data-k="2" aria-pressed="false" aria-controls="holo-2">Interior</button></div>
+      <article class="holo panel" id="holo-0" data-lat="2" data-lon="-30"><h2>Ocean</h2><p class="cifra">96% water</p><p>In the southern hemisphere a wave can travel for eight days without touching land. The tallest we have measured reached 40 meters.</p></article><article class="holo panel" id="holo-1" data-lat="47" data-lon="-24"><h2>Atmosphere</h2><p class="cifra">7% oxygen</p><p>A third of what you are breathing now. Enough to light a match, not to keep a person awake.</p></article><article class="holo panel" id="holo-2" data-lat="-10" data-lon="-36" data-interior><h2>Interior</h2><p class="cifra">212 km of sea</p><p>Past a certain depth, pressure turns water into hot ice. The ocean floor is ice, not rock.</p></article>
     </div>
   </section>
   <section class="cifras vuelo ida" aria-labelledby="t-ida">
-    <h2 class="solo-lectores" id="t-ida">Sobrevuelo de Marea</h2>
+    <h2 class="solo-lectores" id="t-ida">Flying over Marea</h2>
     <dl>
-      <div class="dato mayor" data-dato="g"><dt>Gravedad en superficie</dt><dd style="--peso:387">0,93 g</dd></div>
-      <div class="dato holo" data-dato="radio"><dt>Radio</dt><dd>6.881 km</dd><dd class="apunte">Darle la vuelta entera son 43.233 km. Es lo que estás haciendo.</dd></div>
-      <div class="dato holo" data-dato="temp"><dt>Temperatura media</dt><dd>17 °C</dd><dd class="apunte">Una tarde de primavera, todo el año.</dd></div>
+      <div class="dato mayor" data-dato="g"><dt>Surface gravity</dt><dd style="--peso:387">0.93 g</dd></div>
+      <div class="dato holo" data-dato="radio"><dt>Radius</dt><dd>6,881 km</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:39.5%"></i><i style="left:36.1%"></i><i style="left:42.9%" class="este"></i><i style="left:25.3%"></i><i style="left:100.0%"></i><i style="left:0.0%"></i><i class="tierra" style="left:41.0%"></i><small style="left:41.0%">Earth</small></span>All the way around is 43,233 km. That is what you are doing now.</dd></div>
+      <div class="dato holo" data-dato="temp"><dt>Average temperature</dt><dd>17 °C</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:100.0%"></i><i style="left:55.0%"></i><i style="left:50.3%" class="este"></i><i style="left:40.8%"></i><i style="left:29.9%"></i><i style="left:0.0%"></i><i class="tierra" style="left:50.0%"></i><small style="left:50.0%">Earth</small></span>A spring afternoon, all year long.</dd></div>
     </dl>
   </section>
   <section class="superficie" aria-labelledby="t-suelo">
-    <h2 class="solo-lectores" id="t-suelo">Desde la superficie de Marea</h2>
-    <figure class="suelo holo"><img src="/vistas/marea.webp" srcset="/vistas/marea-800.webp 800w, /vistas/marea.webp 1344w" sizes="(max-width: 860px) 100vw, 46vw" width="1344" height="756" loading="lazy" decoding="async" alt="Archipiélago del norte, marea baja."><figcaption>Archipiélago del norte, marea baja.</figcaption></figure>
+    <h2 class="solo-lectores" id="t-suelo">From the surface of Marea</h2>
+  <div class="momento"><div class="momento-capa">
+    <p class="dicho largo" data-de="0.01" data-a="0.2">This wave set out eight days ago.</p><p class="dicho largo" data-de="0.28" data-a="0.435">It hasn’t seen a coast yet.</p><p class="dicho" data-de="0.47" data-a="0.625">Forty meters.</p><p class="dicho" data-de="0.74" data-a="0.92">And it keeps going.</p>
+    <dl class="mide" aria-hidden="true"><div><dt>Distance</dt><dd data-mide></dd></div><div><dt>You are at</dt><dd data-mide></dd></div><div><dt>Traveling for</dt><dd data-mide></dd></div></dl>
+  </div></div>
+    <figure class="suelo"><img src="/vistas/marea.webp" srcset="/vistas/marea-800.webp 800w, /vistas/marea.webp 1344w" sizes="(max-width: 860px) 100vw, 46vw" width="1344" height="756" loading="lazy" decoding="async" alt="Northern archipelago, low tide."><figcaption>Northern archipelago, low tide.</figcaption></figure>
   <div class="caida" data-g="0.93">
     <div class="caida-texto">
-      <h2 class="titular" id="t-caida">Suelta algo desde diez metros.</h2>
-      <p>En la Tierra tarda 1,43 segundos en llegar al suelo. En Marea tarda 1,48.</p>
-      <button class="boton" type="button">Soltar</button>
-      <div class="bascula"><label for="peso">Si en la Tierra la báscula marca</label> <span><input id="peso" type="number" inputmode="decimal" min="1" max="400" value="70"> kg,</span> <span>aquí marcaría <output for="peso">65,1 kg</output>.</span></div>
+      <h2 class="titular" id="t-caida">Drop something from ten meters.</h2>
+      <p>On Earth it takes 1.43 seconds to reach the ground. On Marea it takes 1.48.</p>
+      <button class="boton" type="button">Drop</button>
+      <div class="bascula"><label for="peso">If the scale reads</label> <span><input id="peso" type="number" inputmode="decimal" min="1" max="400" value="70"> kg,</span> <span>on Earth, here it would read <output for="peso">65.1 kg</output>.</span></div>
     </div>
     <div class="tubos" aria-hidden="true">
-      <div class="tubo"><i></i><b>0,00 s</b><span>Tierra</span></div>
-      <div class="tubo aqui"><i></i><b>0,00 s</b><span>Marea</span></div>
+      <div class="tubo"><i></i><b>0.00 s</b><span>Earth</span></div>
+      <div class="tubo aqui"><i></i><b>0.00 s</b><span>Marea</span></div>
     </div>
   </div>
   <div class="viaje">
-    <h2 class="titular" id="t-viaje">Misión Boya Nueve</h2>
-    <p class="texto">La primera tripulación larga. Vivirán catorce meses en una plataforma sin ancla, a donde las lleve la corriente.</p>
-    <dl><div><dt>Estado</dt><dd>Embarque abierto</dd></div><div><dt>Viaje de ida</dt><dd>204 días</dd></div><div><dt>A bordo</dt><dd>12 personas</dd></div></dl>
+    <h2 class="titular" id="t-viaje">Buoy Nine mission</h2>
+    <p class="texto">The first long-stay crew. They will live for fourteen months on a platform with no anchor, wherever the current takes them.</p>
+    <dl><div><dt>Status</dt><dd>Boarding open</dd></div><div><dt>One-way trip</dt><dd>204 days</dd></div><div><dt>On board</dt><dd>12 people</dd></div></dl>
   </div>
   </section>
   <section class="cifras vuelo vuelta" aria-labelledby="t-vuelta">
-    <h2 class="solo-lectores" id="t-vuelta">Escape de Marea</h2>
+    <h2 class="solo-lectores" id="t-vuelta">Escaping Marea</h2>
     <dl>
-      <div class="dato holo" data-dato="dia"><dt>Un día dura</dt><dd>22 horas</dd><dd class="apunte">Dos menos que en la Tierra. Nadie se acostumbra.</dd></div>
-      <div class="dato suelto" data-dato="escape"><dt>Velocidad para escapar</dt><dd data-v="11,2 km/s">11,2 km/s</dd><dd class="apunte">Un poco menos y vuelves a caer.</dd></div>
-      <div class="dato holo" data-dato="anio"><dt>Un año dura</dt><dd>287 días</dd><dd class="apunte">Es lo que tarda en cerrar su órbita.</dd></div>
-      <div class="dato holo" data-dato="ua"><dt>Distancia a Áncora</dt><dd>0,79 UA</dd><dd class="apunte">Su luz tarda 6,6 minutos en llegar hasta Marea.</dd></div>
+      <div class="dato holo" data-dato="dia"><dt>A day lasts</dt><dd>22 hours</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:100.0%"></i><i style="left:24.9%"></i><i style="left:17.4%" class="este"></i><i style="left:20.2%"></i><i style="left:0.0%"></i><i style="left:58.8%"></i><i class="tierra" style="left:19.3%"></i><small style="left:19.3%" class="ini">Earth</small></span>Two fewer than on Earth. Nobody gets used to it.</dd></div>
+      <div class="dato suelto" data-dato="escape"><dt>Escape velocity</dt><dd data-v="11.2 km/s">11.2 km/s</dd><dd class="apunte">Any slower and you fall back.</dd></div>
+      <div class="dato holo" data-dato="anio"><dt>A year lasts</dt><dd>287 days</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:0.0%"></i><i style="left:21.9%"></i><i style="left:35.1%" class="este"></i><i style="left:50.2%"></i><i style="left:77.3%"></i><i style="left:100.0%"></i><i class="tierra" style="left:39.3%"></i><small style="left:39.3%">Earth</small></span>That is how long it takes to close its orbit.</dd></div>
+      <div class="dato holo" data-dato="ua"><dt>Distance to Áncora</dt><dd>0.79 AU</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:0.0%"></i><i style="left:21.9%"></i><i style="left:35.1%" class="este"></i><i style="left:50.2%"></i><i style="left:77.3%"></i><i style="left:100.0%"></i><i class="tierra" style="left:41.3%"></i><small style="left:41.3%">Earth</small></span>Its light takes 6.6 minutes to reach Marea.</dd></div>
     </dl>
   </section>
-  <p class="altimetro" aria-hidden="true">Altitud <b>0 km</b></p>
+  <p class="altimetro" aria-hidden="true">Altitude <b>0 km</b></p>
   <section class="siguiente claro" data-pose="asoma" data-i="3" style="--fondo:#dd9c66;--tinta:#2b0f04;--holo:#481302">
-    <a href="/herrumbre/"><span>Seguir cayendo hacia</span> <strong style="--peso:340">Herrumbre</strong></a>
+    <a href="/herrumbre/"><span>Keep falling toward</span> <strong style="--peso:340">Herrumbre</strong></a>
   </section>
 </main>
 <p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>

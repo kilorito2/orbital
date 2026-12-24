@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coloso | ORBITAL</title>
-<meta name="description" content="No tiene suelo. Se puede caer en él durante horas. Gravedad 2,53 g, −121 °C. Misión Honda.">
+<meta name="description" content="It has no ground. You can fall into it for hours. Gravity 2.53 g, −121 °C. Sling mission.">
 <meta name="theme-color" content="#2d3819">
-<meta property="og:title" content="Coloso | ORBITAL"><meta property="og:description" content="No tiene suelo. Se puede caer en él durante horas. Gravedad 2,53 g, −121 °C. Misión Honda."><meta property="og:type" content="website">
+<meta property="og:title" content="Coloso | ORBITAL"><meta property="og:description" content="It has no ground. You can fall into it for hours. Gravity 2.53 g, −121 °C. Sling mission."><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="ORBITAL">
+<meta property="og:image" content="/compartir/coloso.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Coloso | ORBITAL"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
@@ -17,75 +18,81 @@
 <body class="mundo" data-escena="mundo" data-i="4" style="--fondo:#2d3819;--tinta:#f3f3dc;--holo:#e2ec9e">
 <div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
 <canvas id="universo" aria-hidden="true"></canvas>
-<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><circle r="3.5" fill="var(--holo)"/></svg>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><line class="marcas"/><line class="filo"/><circle r="3.5" fill="var(--holo)"/></svg>
 <div id="cabecera">
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#contenido">Skip to content</a>
   <header class="barra">
-    <a class="marca" href="/" aria-label="ORBITAL, volver al mapa">
+    <a class="marca" href="/" aria-label="ORBITAL, back to the map">
       <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
       <span>ORBITAL</span>
     </a>
-    <nav class="riel" aria-label="Mundos, por distancia a Áncora"><i class="riel-sol" aria-hidden="true"></i><a href="/brasa/" style="left:8.2%;--p:5.0px"><span>Brasa</span></a><a href="/salina/" style="left:28.3%;--p:5.4px"><span>Salina</span></a><a href="/marea/" style="left:40.4%;--p:5.8px"><span>Marea</span></a><a href="/herrumbre/" style="left:54.3%;--p:6.2px"><span>Herrumbre</span></a><a href="/coloso/" style="left:79.2%;--p:12.6px" aria-current="page"><span>Coloso</span></a><a href="/escarcha/" style="left:100.0%;--p:7.0px"><span>Escarcha</span></a></nav>
-    <nav aria-label="Principal">
-      <a href="/">Mapa</a>
-      <a href="/gravedad/">Lanzar una sonda</a>
+    <nav class="riel" aria-label="Worlds, by distance from Áncora"><i class="riel-sol" aria-hidden="true"></i><a href="/brasa/" style="left:8.2%;--p:5.0px"><span>Brasa</span></a><a href="/salina/" style="left:28.3%;--p:5.4px"><span>Salina</span></a><a href="/marea/" style="left:40.4%;--p:5.8px"><span>Marea</span></a><a href="/herrumbre/" style="left:54.3%;--p:6.2px"><span>Herrumbre</span></a><a href="/coloso/" style="left:79.2%;--p:12.6px" aria-current="page"><span>Coloso</span></a><a href="/escarcha/" style="left:100.0%;--p:7.0px"><span>Escarcha</span></a></nav>
+    <nav aria-label="Main">
+      <a href="/">Map</a>
+      <a href="/gravedad/">Launch a probe</a>
+      <button class="sonido" type="button" aria-pressed="false" ><span>Sound</span><i></i><i></i><i></i><i></i></button>
+      <a class="idioma" href="/es/coloso/" hreflang="es" lang="es" aria-label="Español"><span>Español</span><abbr>ES</abbr></a>
     </nav>
   </header>
 </div>
 <main id="contenido" tabindex="-1">
   <section class="llegada" data-pose="mundo" aria-labelledby="titulo">
-    <div class="globo" id="globo" tabindex="0" role="img" aria-label="Globo de Coloso. Gíralo con las flechas del teclado o arrastrando."></div>
+    <div class="globo" id="globo" tabindex="0" role="img" aria-label="Globe of Coloso. Turn it with the arrow keys or by dragging."></div>
     <div class="presenta">
       <h1 id="titulo" style="--peso:440;--k:1">Coloso</h1>
-      <p class="titular">No tiene suelo. Se puede caer en él durante horas.</p>
-      <p class="texto">Pesa más que todos los demás juntos, y por eso es nuestra mejor herramienta. Quien pasa cerca sale más rápido de lo que entró. Casi todas nuestras rutas doblan aquí.</p>
+      <p class="titular">It has no ground. You can fall into it for hours.</p>
+      <p class="texto">It outweighs all the others combined, which makes it our best tool. Whatever passes close leaves faster than it arrived. Almost all our routes turn here.</p>
     </div>
     <div class="proyector">
-      <div class="selector" role="group" aria-label="Proyectar un holograma"><button type="button" data-k="0" aria-pressed="false" aria-controls="holo-0">Tormenta</button><button type="button" data-k="1" aria-pressed="false" aria-controls="holo-1">Anillos</button><button type="button" data-k="2" aria-pressed="false" aria-controls="holo-2">Interior</button></div>
-      <article class="holo panel" id="holo-0" data-lat="-19" data-lon="-22"><h2>Tormenta</h2><p class="cifra">340 años</p><p>Es el tiempo mínimo que lleva girando el óvalo del sur. Dentro cabría Marea, y sobraría sitio.</p></article><article class="holo panel" id="holo-1" data-lat="0" data-lon="-58" data-alt="1.75"><h2>Anillos</h2><p class="cifra">20 m de grosor</p><p>Miden 90.000 km de ancho y son más finos que un edificio. Son restos de una luna que se acercó demasiado.</p></article><article class="holo panel" id="holo-2" data-lat="38" data-lon="-28" data-interior><h2>Interior</h2><p class="cifra">Hidrógeno metálico</p><p>La presión exprime el gas hasta que conduce la electricidad. De ahí sale el campo magnético más grande del sistema.</p></article>
+      <div class="selector" role="group" aria-label="Project a hologram"><button type="button" data-k="0" aria-pressed="false" aria-controls="holo-0">Storm</button><button type="button" data-k="1" aria-pressed="false" aria-controls="holo-1">Rings</button><button type="button" data-k="2" aria-pressed="false" aria-controls="holo-2">Interior</button></div>
+      <article class="holo panel" id="holo-0" data-lat="-19" data-lon="-22"><h2>Storm</h2><p class="cifra">340 years</p><p>That is the least time the southern oval has been spinning. Marea would fit inside, with room to spare.</p></article><article class="holo panel" id="holo-1" data-lat="0" data-lon="-58" data-alt="1.75"><h2>Rings</h2><p class="cifra">20 m thick</p><p>They are 90,000 km wide and thinner than a building. They are what remains of a moon that came too close.</p></article><article class="holo panel" id="holo-2" data-lat="38" data-lon="-28" data-interior><h2>Interior</h2><p class="cifra">Metallic hydrogen</p><p>Pressure squeezes the gas until it conducts electricity. That creates the largest magnetic field in the system.</p></article>
     </div>
   </section>
   <section class="cifras vuelo ida" aria-labelledby="t-ida">
-    <h2 class="solo-lectores" id="t-ida">Sobrevuelo de Coloso</h2>
+    <h2 class="solo-lectores" id="t-ida">Flying over Coloso</h2>
     <dl>
-      <div class="dato mayor" data-dato="g"><dt>Gravedad en superficie</dt><dd style="--peso:440">2,53 g</dd></div>
-      <div class="dato holo" data-dato="radio"><dt>Radio</dt><dd>69.444 km</dd><dd class="apunte">Darle la vuelta entera son 436.329 km. Es lo que estás haciendo.</dd></div>
-      <div class="dato holo" data-dato="temp"><dt>Temperatura media</dt><dd>−121 °C</dd><dd class="apunte">En las nubes altas. Más abajo sube sin parar.</dd></div>
+      <div class="dato mayor" data-dato="g"><dt>Surface gravity</dt><dd style="--peso:440">2.53 g</dd></div>
+      <div class="dato holo" data-dato="radio"><dt>Radius</dt><dd>69,444 km</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:39.5%"></i><i style="left:36.1%"></i><i style="left:42.9%"></i><i style="left:25.3%"></i><i style="left:100.0%" class="este"></i><i style="left:0.0%"></i><i class="tierra" style="left:41.0%"></i><small style="left:41.0%">Earth</small></span>All the way around is 436,329 km. That is what you are doing now.</dd></div>
+      <div class="dato holo" data-dato="temp"><dt>Average temperature</dt><dd>−121 °C</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:100.0%"></i><i style="left:55.0%"></i><i style="left:50.3%"></i><i style="left:40.8%"></i><i style="left:29.9%" class="este"></i><i style="left:0.0%"></i><i class="tierra" style="left:50.0%"></i><small style="left:50.0%">Earth</small></span>In the high clouds. Further down it never stops rising.</dd></div>
     </dl>
   </section>
-  <section class="superficie" aria-labelledby="t-suelo">
-    <h2 class="solo-lectores" id="t-suelo">Desde la superficie de Coloso</h2>
-    <figure class="suelo holo"><img src="/vistas/coloso.webp" srcset="/vistas/coloso-800.webp 800w, /vistas/coloso.webp 1344w" sizes="(max-width: 860px) 100vw, 46vw" width="1344" height="756" loading="lazy" decoding="async" alt="Capa alta de nubes, vista desde la sonda Honda."><figcaption>Capa alta de nubes, vista desde la sonda Honda.</figcaption></figure>
+  <section class="superficie sin-suelo" aria-labelledby="t-suelo">
+    <h2 class="solo-lectores" id="t-suelo">From the surface of Coloso</h2>
+  <div class="momento"><div class="momento-capa">
+    <p class="dicho" data-de="0.01" data-a="0.137">We dropped a probe.</p><p class="dicho largo" data-de="0.145" data-a="0.275">This looks like the ground.</p><p class="dicho" data-de="0.295" data-a="0.422">It wasn’t.</p><p class="dicho" data-de="0.43" data-a="0.557">Neither is this.</p><p class="dicho largo" data-de="0.8" data-a="0.955">At 160 km we lost the signal. It’s still falling.</p>
+    <dl class="mide" aria-hidden="true"><div><dt>Below the clouds</dt><dd data-mide></dd></div><div><dt>Temperature</dt><dd data-mide></dd></div><div><dt>Pressure</dt><dd data-mide></dd></div></dl>
+  </div></div>
+    <figure class="suelo"><img src="/vistas/coloso.webp" srcset="/vistas/coloso-800.webp 800w, /vistas/coloso.webp 1344w" sizes="(max-width: 860px) 100vw, 46vw" width="1344" height="756" loading="lazy" decoding="async" alt="Upper cloud layer, seen from the Sling probe."><figcaption>Upper cloud layer, seen from the Sling probe.</figcaption></figure>
   <div class="caida" data-g="2.53">
     <div class="caida-texto">
-      <h2 class="titular" id="t-caida">Suelta algo desde diez metros.</h2>
-      <p>En la Tierra tarda 1,43 segundos en llegar al suelo. En Coloso no hay suelo, así que lo medimos sobre la plataforma de la sonda. Tarda 0,90.</p>
-      <button class="boton" type="button">Soltar</button>
-      <div class="bascula"><label for="peso">Si en la Tierra la báscula marca</label> <span><input id="peso" type="number" inputmode="decimal" min="1" max="400" value="70"> kg,</span> <span>aquí marcaría <output for="peso">177,1 kg</output>.</span></div>
+      <h2 class="titular" id="t-caida">Drop something from ten meters.</h2>
+      <p>On Earth it takes 1.43 seconds to reach the ground. Coloso has no ground, so we measure it above the probe’s platform. It takes 0.90.</p>
+      <button class="boton" type="button">Drop</button>
+      <div class="bascula"><label for="peso">If the scale reads</label> <span><input id="peso" type="number" inputmode="decimal" min="1" max="400" value="70"> kg,</span> <span>on Earth, here it would read <output for="peso">177.1 kg</output>.</span></div>
     </div>
     <div class="tubos" aria-hidden="true">
-      <div class="tubo"><i></i><b>0,00 s</b><span>Tierra</span></div>
-      <div class="tubo aqui"><i></i><b>0,00 s</b><span>Coloso</span></div>
+      <div class="tubo"><i></i><b>0.00 s</b><span>Earth</span></div>
+      <div class="tubo aqui"><i></i><b>0.00 s</b><span>Coloso</span></div>
     </div>
   </div>
   <div class="viaje">
-    <h2 class="titular" id="t-viaje">Misión Honda</h2>
-    <p class="texto">Un relé que nunca se detiene: pasa rozando Coloso cada 80 días y presta parte de su impulso a las naves que van hacia fuera.</p>
-    <dl><div><dt>Estado</dt><dd>En curso</dd></div><div><dt>Viaje de ida</dt><dd>2 años y 4 meses</dd></div><div><dt>A bordo</dt><dd>Sin tripulación</dd></div></dl>
+    <h2 class="titular" id="t-viaje">Sling mission</h2>
+    <p class="texto">A relay that never stops: it skims past Coloso every 80 days and lends part of its momentum to ships heading outward.</p>
+    <dl><div><dt>Status</dt><dd>Under way</dd></div><div><dt>One-way trip</dt><dd>2 years, 4 months</dd></div><div><dt>On board</dt><dd>No crew</dd></div></dl>
   </div>
   </section>
   <section class="cifras vuelo vuelta" aria-labelledby="t-vuelta">
-    <h2 class="solo-lectores" id="t-vuelta">Escape de Coloso</h2>
+    <h2 class="solo-lectores" id="t-vuelta">Escaping Coloso</h2>
     <dl>
-      <div class="dato holo" data-dato="dia"><dt>Un día dura</dt><dd>10 horas</dd><dd class="apunte">Es el mundo más grande y el que gira más rápido.</dd></div>
-      <div class="dato suelto" data-dato="escape"><dt>Velocidad para escapar</dt><dd data-v="58,7 km/s">58,7 km/s</dd><dd class="apunte">Un poco menos y vuelves a caer.</dd></div>
-      <div class="dato holo" data-dato="anio"><dt>Un año dura</dt><dd>8,6 años</dd><dd class="apunte">Es lo que tarda en cerrar su órbita.</dd></div>
-      <div class="dato holo" data-dato="ua"><dt>Distancia a Áncora</dt><dd>3,90 UA</dd><dd class="apunte">Su luz tarda 32 minutos en llegar hasta Coloso.</dd></div>
+      <div class="dato holo" data-dato="dia"><dt>A day lasts</dt><dd>10 hours</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:100.0%"></i><i style="left:24.9%"></i><i style="left:17.4%"></i><i style="left:20.2%"></i><i style="left:0.0%" class="este"></i><i style="left:58.8%"></i><i class="tierra" style="left:19.3%"></i><small style="left:19.3%" class="ini">Earth</small></span>It is the largest world and the fastest to spin.</dd></div>
+      <div class="dato suelto" data-dato="escape"><dt>Escape velocity</dt><dd data-v="58.7 km/s">58.7 km/s</dd><dd class="apunte">Any slower and you fall back.</dd></div>
+      <div class="dato holo" data-dato="anio"><dt>A year lasts</dt><dd>8.6 years</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:0.0%"></i><i style="left:21.9%"></i><i style="left:35.1%"></i><i style="left:50.2%"></i><i style="left:77.3%" class="este"></i><i style="left:100.0%"></i><i class="tierra" style="left:39.3%"></i><small style="left:39.3%">Earth</small></span>That is how long it takes to close its orbit.</dd></div>
+      <div class="dato holo" data-dato="ua"><dt>Distance to Áncora</dt><dd>3.90 AU</dd><dd class="apunte"><span class="regla" aria-hidden="true"><i style="left:0.0%"></i><i style="left:21.9%"></i><i style="left:35.1%"></i><i style="left:50.2%"></i><i style="left:77.3%" class="este"></i><i style="left:100.0%"></i><i class="tierra" style="left:41.3%"></i><small style="left:41.3%">Earth</small></span>Its light takes 32 minutes to reach Coloso.</dd></div>
     </dl>
   </section>
-  <p class="altimetro" aria-hidden="true">Altitud <b>0 km</b></p>
+  <p class="altimetro" aria-hidden="true">Altitude <b>0 km</b></p>
   <section class="siguiente claro" data-pose="asoma" data-i="5" style="--fondo:#ccd3e4;--tinta:#131b38;--holo:#24357a">
-    <a href="/escarcha/"><span>Seguir cayendo hacia</span> <strong style="--peso:280">Escarcha</strong></a>
+    <a href="/escarcha/"><span>Keep falling toward</span> <strong style="--peso:280">Escarcha</strong></a>
   </section>
 </main>
 <p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>

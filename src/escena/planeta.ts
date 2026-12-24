@@ -22,9 +22,12 @@ function mallaFina(chica: boolean) {
   return densa;
 }
 /** En el gigante de gas el relieve son las nubes: se exagera para que las tormentas tengan cuerpo. */
-const REALCE: Record<string, number> = { coloso: 4 };
+const REALCE: Record<string, number> = { coloso: 1.1 };
 
-const turno = (ms = 0) => new Promise((ok) => setTimeout(ok, ms));
+const turno = (ms = 0) => new Promise<void>((ok) => { setTimeout(ok, ms); });
+/** Mientras la cámara va de un mundo a otro, lo pesado que no hace falta para llegar espera. */
+export const cargas = { esperan: false };
+export const hueco = async (ms = 32) => { await turno(ms); while (cargas.esperan) await turno(60); };
 
 /** Un mundo: esfera con superficie horneada, halo, anillo opcional y capas internas del holograma. */
 export class Planeta {
@@ -49,7 +52,7 @@ export class Planeta {
       uHolo: holo, uBarrido: { value: 0 }, uAmbiente: { value: 0.1 }, uGiro: { value: new THREE.Matrix3() }, uCentro: centro, uRadio: radio, uLuz: luz,
       uNube: { value: { brasa: 0.5, marea: 1, herrumbre: 0.55 }[m.id] ?? 0 }, uLava: { value: m.id === 'brasa' ? 1 : 0 },
       uFranjaC: { value: null }, uFranjaN: { value: null }, uFranjaA: { value: null }, uFranja: { value: 0 }, uAltura: { value: null }, uRelieve: { value: new THREE.Vector2() }, uNivel: { value: 5 }, uRebote: { value: { salina: 1, escarcha: 0.6 }[m.id] ?? 0 },
-      uAgua: { value: { marea: 1, salina: 0.7 }[m.id] ?? 0 }, uAnillo: { value: m.id === 'coloso' ? 1 : 0 },
+      uAgua: { value: { marea: 1, salina: 0.7 }[m.id] ?? 0 }, uAnillo: { value: m.id === 'coloso' ? 1 : 0 }, uGas: { value: m.id === 'coloso' ? 1 : 0 },
     };
     this.cuerpo = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(
       ESFERA,
@@ -88,30 +91,94 @@ export class Planeta {
     }
   }
 
-  /** Descarga y prepara una imagen: se decodifica fuera del hilo principal. */
-  private async leer(r: THREE.WebGLRenderer, ruta: string, gris = false) {
+  /** Descarga una imagen y la decodifica fuera del hilo principal. */
+  private async traer(ruta: string) {
     const res = await fetch(ruta);
     if (!res.ok) throw new Error(`${res.status} ${res.url}`);
-    const t = new THREE.Texture(await createImageBitmap(await res.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+    return createImageBitmap(await res.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  }
+  private preparada<T extends THREE.Texture>(r: THREE.WebGLRenderer, t: T) {
     t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping;
-    t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy());
-    if (gris) t.format = THREE.RedFormat;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(16, r.capabilities.getMaxAnisotropy());
     t.needsUpdate = true;
+    return t;
+  }
+  private async leer(r: THREE.WebGLRenderer, ruta: string, gris = false) {
+    const t = new THREE.Texture(await this.traer(ruta));
+    if (gris) t.format = THREE.RedFormat;
+    return this.preparada(r, t);
+  }
+  /** Textura grande en piezas de 2048 × 2048: se reserva el lugar y se sube una por turno, para no cortar el viaje. Con `sigue`, cede el paso a los viajes y se corta si ya no hace falta. */
+  private async armar(r: THREE.WebGLRenderer, que: string, ancho: 4096 | 8192, sigue?: () => boolean) {
+    const piezas = await Promise.all(Array.from({ length: ancho / 2048 }, (_, n) => this.traer(`/mundos/${this.m.id}-${que}-${ancho}-${n}.avif`)));
+    const pausa = sigue ? hueco : turno, t = this.preparada(r, new THREE.DataTexture(null, ancho, 2048));
+    await pausa();
+    if (sigue && !sigue()) { piezas.forEach((q) => q.close()); return null; }
+    t.source.dataReady = false; t.mipmapsAutoUpdate = false; r.initTexture(t); await pausa(32);
+    for (const [n, pieza] of piezas.entries()) {
+      if (sigue && !sigue()) { piezas.forEach((q) => q.close()); t.dispose(); return null; }
+      t.mipmapsAutoUpdate = n === piezas.length - 1; // los niveles chicos se arman una sola vez, con todo adentro
+      r.copyTextureToTexture(new THREE.Texture(pieza), t, null, new THREE.Vector2(n * 2048, 0)); pieza.close(); await pausa(48);
+    }
     return t;
   }
 
   private franja: Promise<void> | null = null;
+  /** Texturas del sobrevuelo: color, normal, auxiliar y altura. */
+  private cinta: THREE.Texture[] = [];
+  private sobra = false; private pulida = false; private afinando = false;
   franjaLista = false;
-  /** Terreno fino del sobrevuelo. Si no llega a tiempo, se vuela igual sobre el mapa general. */
+  franjaFina = false;
+  /**
+   * Terreno del sobrevuelo. Primero llega una versión liviana, para poder volar enseguida; después, la más fina que
+   * aguante el equipo la reemplaza sin que se note. Si no llega a tiempo, se vuela igual sobre el mapa general.
+   */
   detallarFranja(r: THREE.WebGLRenderer, chica: boolean) {
-    return (this.franja ??= Promise.all([`color-${chica ? 4096 : 6144}`, `normal-${chica ? 2048 : 4096}`, 'aux-2048'].map((k) => this.leer(r, `/mundos/${this.m.id}-franja-${k}.avif`)).concat(this.leer(r, `/mundos/${this.m.id}-altura-${chica ? 2048 : 4096}.avif`, true)))
+    this.sobra = false;
+    if (this.franjaLista && !this.franjaFina) void this.afinar(r, chica); // se fue a mitad de camino y volvió
+    return (this.franja ??= Promise.all([...['color-4096', 'normal-2048', 'aux-2048'].map((k) => this.leer(r, `/mundos/${this.m.id}-franja-${k}.avif`)), this.leer(r, `/mundos/${this.m.id}-altura-${chica ? 2048 : 4096}.avif`, true)])
       .then(async (ts) => {
-        for (const t of ts) { r.initTexture(t); (t.image as ImageBitmap).close(); await turno(32); }
+        await hueco(0);
+        for (const t of ts) { if (this.sobra) break; r.initTexture(t); (t.image as ImageBitmap).close(); await hueco(); }
+        if (this.sobra) { ts.forEach((t) => { (t.image as ImageBitmap).close(); t.dispose(); }); this.franja = null; return; } // ya se fue a otro mundo
+        this.cinta = ts;
         [this.u.uFranjaC!.value, this.u.uFranjaN!.value, this.u.uFranjaA!.value, this.u.uAltura!.value] = ts;
         mallaFina(chica);
         this.franjaLista = true;
+        void this.afinar(r, chica);
       })
       .catch(() => { this.franja = null; }));
+  }
+  private async afinar(r: THREE.WebGLRenderer, chica: boolean) {
+    const red = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (this.afinando || red?.saveData || (red?.effectiveType && red.effectiveType !== '4g')) return;
+    const mia = this.franja, sigue = () => this.franja === mia && this.franjaLista && !this.sobra;
+    this.afinando = true;
+    try {
+      for (const [n, que, uni] of [[1, 'normal', 'uFranjaN'], [0, 'color', 'uFranjaC']] as const) {
+        const t = chica ? await this.leer(r, `/mundos/${this.m.id}-franja-${que}-${n ? 4096 : 6144}.avif`) : await this.armar(r, `franja-${que}`, 8192, sigue);
+        if (chica) await hueco(0);
+        if (!t || !sigue()) { t?.dispose(); return; }
+        if (chica) { r.initTexture(t); (t.image as ImageBitmap).close(); }
+        this.u[uni]!.value = t; this.cinta[n]!.dispose(); this.cinta[n] = t;
+      }
+      this.franjaFina = true;
+      // Los polos, que la franja no cubre.
+      if (!chica && this.resolucion === 4096 && !this.pulida) {
+        const t = await this.armar(r, 'normal', 4096, sigue);
+        if (t) { this.pulida = true; this.texturas[1]!.dispose(); this.texturas[1] = this.u.uNormal!.value = t; }
+      }
+    } catch { /* queda la liviana */ } finally {
+      this.afinando = false;
+      if (this.franja !== mia && this.franjaLista && !this.sobra && !this.franjaFina) void this.afinar(r, chica); // volvió mientras esto se cortaba
+    }
+  }
+  /** Al dejar un mundo su terreno se baja de a poco y se libera: son unos 200 MB de placa. */
+  aligerar() { if (this.franja) this.sobra = true; }
+  private liberar() {
+    this.cinta.forEach((t) => t.dispose()); this.cinta = [];
+    this.u.uFranjaC!.value = this.u.uFranjaN!.value = this.u.uFranjaA!.value = this.u.uAltura!.value = null;
+    this.u.uFranja!.value = 0; this.franja = null; this.franjaLista = this.franjaFina = this.sobra = false;
   }
 
   /**
@@ -123,8 +190,8 @@ export class Planeta {
     const antes = this.resolucion;
     this.resolucion = ancho;
     try {
-      const nuevas = await Promise.all(['color', 'normal', 'aux'].map((k) => this.leer(r, `/mundos/${this.m.id}-${k}-${k === 'color' ? ancho : Math.min(ancho, 2048)}.avif`)));
-      for (const t of nuevas) { r.initTexture(t); (t.image as ImageBitmap).close(); await turno(antes ? 32 : 0); }
+      const nuevas = await Promise.all(['color', 'normal', 'aux'].map(async (k): Promise<THREE.Texture> => (k === 'color' && ancho === 4096 ? (await this.armar(r, k, ancho))! : this.leer(r, `/mundos/${this.m.id}-${k}-${Math.min(ancho, 2048)}.avif`))));
+      for (const t of nuevas) { if (t instanceof THREE.DataTexture) continue; r.initTexture(t); (t.image as ImageBitmap).close(); await turno(antes ? 32 : 0); }
       this.texturas.forEach((t) => t.dispose());
       this.texturas = nuevas;
       [this.u.uColor!.value, this.u.uNormal!.value, this.u.uAux!.value] = nuevas;
@@ -144,7 +211,8 @@ export class Planeta {
     this.barrido += (this.barridoMeta - this.barrido) * (1 - Math.exp(-3.4 * dt));
     if (Math.abs(this.barrido - this.barridoMeta) < 0.002) this.barrido = this.barridoMeta;
     this.u.uBarrido!.value = this.barrido;
-    this.u.uFranja!.value += ((this.franjaLista ? 1 : 0) - (this.u.uFranja!.value as number)) * (1 - Math.exp(-3 * dt));
+    this.u.uFranja!.value += ((this.franjaLista && !this.sobra ? 1 : 0) - (this.u.uFranja!.value as number)) * (1 - Math.exp(-3 * dt));
+    if (this.sobra && this.franjaLista && (this.u.uFranja!.value as number) < 0.004) this.liberar();
     const f = this.u.uFranja!.value as number, [min, rango] = RELIEVE[this.m.id]!, k = ALZA * (REALCE[this.m.id] ?? 1) * f * alza;
     (this.u.uRelieve!.value as THREE.Vector2).set(min * k, rango * k);
     const fina = cerca && this.franjaLista && !!densa;

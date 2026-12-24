@@ -1,7 +1,9 @@
 import type { Universo } from '../escena/universo';
 import { mundos } from '../datos.mjs';
 import { amortiguar, limitar, quieto } from '../movimiento';
+import { num } from '../idioma';
 import { apagarHaz, haz } from '../haz';
+import { sonar } from '../sonido';
 
 export function mundo(u: Universo | null): () => void {
   const fin: Array<() => void> = [];
@@ -17,7 +19,7 @@ export function mundo(u: Universo | null): () => void {
   let ver = 1; // cuánto se ve la llegada: baja con el scroll
   let abierto = -1, fuerza = 0, yawMeta: number | null = null;
   const proyectar = (k: number) => {
-    abierto = k;
+    abierto = k; if (k >= 0) sonar('dato');
     botones.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
     paneles.forEach((p, j) => p.classList.toggle('encendido', j === k));
     if (!u) return;
@@ -107,14 +109,15 @@ export function mundo(u: Universo | null): () => void {
   return () => fin.forEach((f) => f());
 }
 
+const LEER = 1100; // ms con las dos bolas ya en el suelo, para comparar los relojes
 /** Caída libre real: y = g·t²/2, con los dos relojes en segundos de verdad. */
 function caida(g: number): () => void {
   const sec = document.querySelector<HTMLElement>('.caida')!, boton = sec.querySelector('button')!;
-  const tubos = [...sec.querySelectorAll<HTMLElement>('.tubo')].map((el, k) => ({ el, bola: el.querySelector('i')!, reloj: el.querySelector('b')!, g: 9.81 * (k ? g : 1) }));
-  let raf = 0;
-  const seg = (t: number) => `${t.toFixed(2).replace('.', ',')} s`;
+  const tubos = [...sec.querySelectorAll<HTMLElement>('.tubo')].map((el, k) => ({ el, bola: el.querySelector('i')!, reloj: el.querySelector('b')!, g: 9.81 * (k ? g : 1), t: 0 }));
+  let raf = 0, espera = 0;
+  const seg = (t: number) => `${num(t, 2)} s`;
   const soltar = () => {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); clearTimeout(espera);
     const t0 = performance.now();
     const cuadro = (ahora: number) => {
       const t = Math.max(0, (ahora - t0) / 1000);
@@ -123,21 +126,24 @@ function caida(g: number): () => void {
         const fin = Math.sqrt(20 / b.g), y = quieto() ? 1 : Math.min(1, (b.g * t * t) / 20);
         const h = b.el.clientHeight - b.bola.offsetHeight;
         b.bola.style.transform = `translateY(${(y * h).toFixed(1)}px)`;
-        b.reloj.textContent = seg(quieto() ? fin : Math.min(t, fin));
+        b.reloj.textContent = seg((b.t = quieto() ? fin : Math.min(t, fin)));
         b.el.classList.toggle('en-suelo', y >= 1);
         if (y < 1) falta = true;
       }
       if (falta) raf = requestAnimationFrame(cuadro);
+      else espera = window.setTimeout(() => { sec.dataset.vista = ''; }, LEER); // vuelo.ts espera esto para dejar seguir
     };
     raf = requestAnimationFrame(cuadro);
   };
   tubos.forEach((b) => (b.reloj.textContent = seg(0))); // sin JS se lee el resultado; con JS, el reloj arranca de cero
   boton.addEventListener('click', soltar);
-  const io = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { soltar(); io.disconnect(); } }, { threshold: 0.6 });
-  io.observe(sec);
+  const io = new IntersectionObserver(([e]) => { if (e!.isIntersecting) { soltar(); io.disconnect(); } }, { threshold: 0.9 });
+  io.observe(sec.querySelector('.tubos')!); // la sección mide más que la pantalla: cuentan los tubos
 
   const peso = sec.querySelector<HTMLInputElement>('#peso')!, sale = sec.querySelector('output')!;
-  const pesar = () => { const kg = peso.valueAsNumber; sale.textContent = Number.isFinite(kg) && kg > 0 ? `${(Math.min(kg, 9999) * g).toFixed(1).replace('.', ',')} kg` : '… kg'; };
+  const pesar = () => { const kg = peso.valueAsNumber; sale.textContent = Number.isFinite(kg) && kg > 0 ? `${num(Math.min(kg, 9999) * g, 1)} kg` : '… kg'; };
   peso.addEventListener('input', pesar); pesar();
-  return () => { cancelAnimationFrame(raf); io.disconnect(); };
+  const alTraducir = () => { pesar(); tubos.forEach((b) => (b.reloj.textContent = seg(b.t))); };
+  document.addEventListener('idioma', alTraducir);
+  return () => { document.removeEventListener('idioma', alTraducir); cancelAnimationFrame(raf); clearTimeout(espera); io.disconnect(); };
 }

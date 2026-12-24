@@ -68,12 +68,44 @@ MAPA                          MUNDO                         GRAVEDAD
 └───────────────────────┘    └───────────────────────┘    └───────────────────────┘
 ```
 
+## Portada
+Debajo del mapa, una sola idea por tramo (`src/paginas/portada.ts`):
+1. **El cañón de Newton.** Seis tiros desde una torre en Marea, cada uno más fuerte. Los primeros caen; el último da la vuelta. Las curvas son las elipses reales de cada empujón y la velocidad final, 7,2 km/s, es la de una órbita circular a esa altura. Es la tesis del sitio dibujada, no contada.
+2. **Los seis mundos**, uno por pantalla y cada uno con su cielo.
+3. **Sondas volando** sobre la carta, con la misma física de la simulación (`src/escena/fisica.ts`).
+
+Sin escena 3D o con movimiento reducido queda como texto corrido y una lista de enlaces.
+
+## Cifras
+Sin cajas. El haz termina en un filo graduado y el texto queda suelto sobre el cielo del mundo, que entra desde el borde de la pantalla y se deshace antes de tapar el terreno. Cada cifra trae una regla logarítmica con los seis mundos: este lleno, la Tierra hueca. Un número solo no dice si es mucho o poco.
+
+## Sonido
+Sintetizado en el navegador, sin grabaciones (`src/sonido.ts`). Apagado hasta tocar el botón; la elección se recuerda. Cada mundo tiene su ambiente y crece con su momento propio. En Escarcha no hay aire: solo se oye tu respiración. Al caer, un golpe grave que sigue la curva de la cámara.
+
 ## Movimiento
 `(.16,.84,.24,1)` entradas · `(.65,.05,0,1)` caídas. Caída 1,9 s; interfaz ,3 s. Con movimiento reducido, corte directo y órbitas quietas.
-**La página de un mundo es una sola toma** (`src/escena/vuelo.ts`): el globo crece hasta no caber, gira más de una vuelta y media (623°) mientras suelta los datos de a uno, se achica hasta ser un punto en su órbita y recién ahí aparece el siguiente. La rueda tiene peso y velocidad máxima (`src/deslizar.ts`), así cada dato queda al menos un segundo largo en pantalla. Nunca se reemplaza por una imagen: la vista desde el suelo es una lámina más. Con movimiento reducido, sin WebGL o sin JS, los mismos datos se leen en columnas.
+**La página de un mundo es una sola toma** (`src/escena/vuelo.ts`): el globo crece hasta no caber, gira más de una vuelta y media (623°) mientras suelta los datos de a uno, se achica hasta ser un punto en su órbita y recién ahí aparece el siguiente. La rueda tiene peso y velocidad máxima (`src/deslizar.ts`), así cada dato queda al menos un segundo largo en pantalla. Nunca se reemplaza por una imagen: la vista fija del suelo solo aparece cuando no hay escena 3D. Con movimiento reducido, sin WebGL o sin JS, los mismos datos se leen en columnas.
+**Llega en el primer cuarto de la página**, y el recorrido entero mide unas 28 pantallas (antes 36).
+**Cada mundo tiene un momento propio** (`src/escena/momentos.ts`, `momentos.glsl.ts` y `escenario.ts`): ocupa toda la pantalla, lo mueve el scroll y cuenta una sola cosa que en los demás no podría pasar. Sin láminas: cuatro o cinco frases y tres lecturas. Mientras dura, el sobrevuelo espera. Sin escena 3D o con movimiento reducido queda la prueba de los diez metros.
+
+- **Brasa**: el sol no se mueve; te mueves tú. Al avanzar amanece y el suelo termina en un mar de lava.
+- **Salina**: un mar se retira durante mil millones de años y queda la sal.
+- **Marea**: la ola que salió hace ocho días, vista desde abajo y desde la cresta.
+- **Herrumbre**: la tormenta llega, tapa todo durante meses y al despejar las dunas son otras.
+- **Coloso**: no tiene suelo. Una sonda cruza tres mantos de nubes; cada uno parece el suelo hasta que pasa a ser el techo.
+- **Escarcha**: una grieta baja hasta un mar escondido donde algo se mueve.
+
 Entre dos mundos la cámara primero sale del pozo, cruza por encima de la carta y recién entonces cae.
+
+**El idioma cambia palabra por palabra** (`src/traducir.ts`): una ola baja por la pantalla y cada palabra nueva llega encendida, como un holograma. El mundo sigue girando, la sonda sigue volando y nadie se mueve de lugar. Solo se anima lo que está a la vista. Con movimiento reducido, cambia de una vez. Lo que escribe el código (relojes, lecturas, el parte de la sonda) se rehace al oír el evento `idioma`.
+
+## Nitidez
+Todo se dibuja en la resolución real de la pantalla (hasta 3 píxeles por punto). La placa se prueba una vez al preparar cada momento y, si no llega, la nitidez baja de a poco y vuelve a subir sola cuando puede. Para que alcance, cada momento hace antes un pase de un punto cada 8 píxeles que dice desde dónde buscar el terreno.
+El suelo del sobrevuelo llega en dos pasos: primero 4096 de ancho, para volar enseguida; después 8192 × 2048 en cuatro piezas (en teléfonos, 6144), que reemplaza al anterior sin corte. Con ahorro de datos queda el primero. Al pasar a otro mundo se libera: ocupa unos 200 MB de placa.
+Cada escena se compila para el lienzo donde se dibuja (`preparar` en `escenario.ts`): si no, Three.js arma otro programa y el primer cuadro se traba uno o dos segundos.
+Mientras la cámara viaja entre mundos, lo pesado que no hace falta para llegar espera (`cargas` en `planeta.ts`), y se corta si ya te fuiste. El primer holograma se abre una vez detrás del arranque: si no, trababa la página un cuarto de segundo.
 
 ## Uso
 `npm run dev` desarrolla · `npm run build && npm run preview` prueba el resultado · los textos y cifras se cambian en `src/datos.mjs` · `node scripts/hornear.mjs marea` rehace una superficie, `node scripts/hornear.mjs --franja marea` su detalle de cerca y `node scripts/alturas.mjs` el relieve de todos.
 
-Pruebas (con `preview` abierto): `node pruebas/recorrido.mjs capturas http://localhost:4173` recorre el sitio · `node pruebas/traza.mjs` comprueba la toma del vuelo · `node pruebas/ritmo.mjs <url>` mide cuánto se ve cada dato y cuánto gira el mundo siguiente · `node pruebas/fisica.mjs` y `node pruebas/contraste.mjs` no necesitan navegador · `node pruebas/fps.mjs <url>` mide fluidez y debe correr solo.
+Pruebas (con `preview` abierto): `node pruebas/recorrido.mjs capturas http://localhost:4173` recorre el sitio · `node pruebas/traza.mjs` comprueba la toma del vuelo · `node pruebas/ritmo.mjs <url>` mide cuánto se ve cada dato y cuánto gira el mundo siguiente · `node pruebas/fisica.mjs` y `node pruebas/contraste.mjs` no necesitan navegador · `node pruebas/idioma.mjs <url> <carpeta>` prueba el cambio de idioma · `node pruebas/fps.mjs <url>` mide fluidez y debe correr solo · `node pruebas/flecha.mjs <url> capturas` baja con la flecha apretada · `node pruebas/momento.mjs <url> capturas <mundo> [ancho alto]` revisa el momento de un mundo.

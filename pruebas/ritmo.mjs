@@ -12,7 +12,7 @@ const uno = async (id) => {
   // Rueda a fondo: 12 muescas por segundo, como alguien apurado.
   await p.mouse.move(640, 300);
   await p.evaluate(() => { const v = (window.vistos = {}); let t = performance.now(); (function f(a) { const dt = (a - t) / 1000; t = a; for (const e of document.querySelectorAll('.dato.vivo')) v[e.dataset.dato] = (v[e.dataset.dato] ?? 0) + Math.max(0, dt); window.pid = requestAnimationFrame(f); })(t); });
-  const hasta = Date.now() + 45000; 
+  const hasta = Date.now() + 60000; 
   while (Date.now() < hasta) { await p.mouse.wheel(0, 100); await p.waitForTimeout(80); const q = await p.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2); if (q) break; }
   const vistos = await p.evaluate(() => { cancelAnimationFrame(window.pid); return window.vistos; }), datos = await p.locator('.dato').count();
   const tiempos = Object.entries(vistos), corto = Math.min(...tiempos.map(([, s]) => s)), lee = tiempos.length === datos && corto >= MINIMO; if (!lee) mal++;

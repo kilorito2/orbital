@@ -106,8 +106,8 @@ export const DATOS: Record<string, { de: number; a: number; lat?: number; este?:
   temp: { de: 0.68, a: 0.9, lat: 4, este: 4 },
   dia: { de: 2.1, a: 2.28, lat: 4, este: -4 },
   escape: { de: 2.33, a: 2.57 },
-  anio: { de: 2.62, a: 2.73, sobre: 'mundo' },
-  ua: { de: 2.737, a: 2.845, sobre: 'estrella' },
+  anio: { de: 2.605, a: 2.73, sobre: 'mundo' },
+  ua: { de: 2.735, a: 2.86, sobre: 'estrella' },
 };
 /** Cuándo el cielo deja de ser el de este mundo, y cuándo empieza el del siguiente. */
 export const CIELOS = { espacio: 2.6, siguiente: 2.945 };

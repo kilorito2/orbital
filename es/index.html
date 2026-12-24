@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBITAL, agencia espacial sin motor</title>
+<meta name="description" content="Viajamos a seis mundos sin usar motor: un empujón al salir y el resto lo hace la gravedad. Explora el mapa estelar.">
+<meta name="theme-color" content="#0c2443">
+<meta property="og:title" content="ORBITAL, agencia espacial sin motor"><meta property="og:description" content="Viajamos a seis mundos sin usar motor: un empujón al salir y el resto lo hace la gravedad. Explora el mapa estelar."><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="ORBITAL">
+<meta property="og:image" content="/compartir/mapa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ORBITAL, agencia espacial sin motor"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fuentes/anybody-orbital.woff2">
+<link rel="stylesheet" href="/src/estilos.css">
+<script>document.documentElement.classList.add('js','iniciando')</script>
+<script type="module" src="/src/main.ts" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="mapa" data-escena="mapa" style="--fondo:#0c2443;--tinta:#e9f0ee;--holo:#bfe0f5">
+<div id="inicio" aria-hidden="true"><div class="insignia"><svg viewBox="0 0 40 40"><path class="via" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><path class="traza" pathLength="1" d="M33.34 9.56A17.15 9.5 -32 0 1 6.66 30.44A17.15 9.5 -32 0 1 33.34 9.56"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/></svg><i></i></div></div>
+<canvas id="universo" aria-hidden="true"></canvas>
+<svg id="haz" aria-hidden="true"><defs><linearGradient id="luz-haz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--holo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--holo)" stop-opacity=".04"/></linearGradient></defs><polygon fill="url(#luz-haz)"/><line class="marcas"/><line class="filo"/><circle r="3.5" fill="var(--holo)"/></svg>
+<div id="cabecera">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <a class="marca" href="/es/" aria-label="ORBITAL, volver al mapa">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="9.5" transform="rotate(-32 20 20)"/><circle class="lleno" cx="13.2" cy="24.2" r="4"/><circle class="lleno" cx="33.6" cy="9.4" r="2.1"/></svg>
+      <span>ORBITAL</span>
+    </a>
+    
+    <nav aria-label="Principal">
+      <a href="/es/" aria-current="page">Mapa</a>
+      <a href="/es/gravedad/">Lanzar una sonda</a>
+      <button class="sonido" type="button" aria-pressed="false" ><span>Sonido</span><i></i><i></i><i></i><i></i></button>
+      <a class="idioma" href="/" hreflang="en" lang="en" aria-label="English"><span>English</span><abbr>EN</abbr></a>
+    </nav>
+  </header>
+</div>
+<main id="contenido" tabindex="-1">
+  <section class="portada" data-pose="mapa" aria-labelledby="titulo">
+    <h1 class="gigante" id="titulo" aria-label="ORBITAL"><span aria-hidden="true">O</span><span aria-hidden="true">R</span><span aria-hidden="true">B</span><span aria-hidden="true">I</span><span aria-hidden="true">T</span><span aria-hidden="true">A</span><span aria-hidden="true">L</span></h1>
+    <div class="lema">
+      <p class="titular">Caemos hacia otros mundos.</p>
+    </div>
+    <nav class="mundos-mapa" aria-label="Mapa estelar">
+      <ul><li><a class="astro" href="/es/brasa/" data-i="0"><b>Brasa</b></a></li><li><a class="astro" href="/es/salina/" data-i="1"><b>Salina</b></a></li><li><a class="astro" href="/es/marea/" data-i="2"><b>Marea</b></a></li><li><a class="astro" href="/es/herrumbre/" data-i="3"><b>Herrumbre</b></a></li><li><a class="astro" href="/es/coloso/" data-i="4"><b>Coloso</b></a></li><li><a class="astro" href="/es/escarcha/" data-i="5"><b>Escarcha</b></a></li></ul>
+    </nav>
+    <div class="ficha holo" id="ficha" aria-hidden="true"><strong></strong><dl><div><dt>Gravedad</dt><dd></dd></div><div><dt>Temperatura</dt><dd></dd></div><div><dt>Un año dura</dt><dd></dd></div></dl></div>
+    <p class="pista">Elige un mundo.</p>
+  </section>
+  <canvas id="tiros" aria-hidden="true"></canvas>
+  <section class="metodo" data-pose="tiro" data-i="2" aria-labelledby="t-orbita">
+    <div class="metodo-capa">
+      <p class="paso">Lanza una piedra. Cae.</p><p class="paso">Con más fuerza cae más lejos.</p><p class="paso">Con mucha más, el suelo se curva y se aleja de ella.</p>
+      <h2 class="paso" id="t-orbita">Orbitar es caer sin tocar el suelo.</h2>
+      <p class="empuje" aria-hidden="true">Empujón <b>0 km/s</b></p>
+    </div>
+  </section>
+  <section class="indice" aria-labelledby="t-mundos">
+    <h2 class="solo-lectores" id="t-mundos">Seis mundos, del más cercano a Áncora al más lejano</h2>
+    <ul><li data-pose="lista" data-i="0" data-cielo="--fondo:#3f110d;--tinta:#ffe9dc;--holo:#ffb48c"><a href="/es/brasa/" data-i="0"><span class="nombre" style="--peso:397;--k:1.06">Brasa</span> <span class="titular">Un mundo que todavía no termina de cuajar.</span> <span class="datos"><span>1,12 g</span> <span>1.130 °C</span> <span>0,21 UA</span></span></a></li><li class="claro" data-pose="lista" data-i="1" data-cielo="--fondo:#f1c9c4;--tinta:#3a121d;--holo:#7a1f38"><a href="/es/salina/" data-i="1"><span class="nombre" style="--peso:373;--k:1.06">Salina</span> <span class="titular">Lo que queda cuando un océano se va.</span> <span class="datos"><span>0,71 g</span> <span>64 °C</span> <span>0,48 UA</span></span></a></li><li data-pose="lista" data-i="2" data-cielo="--fondo:#0a4549;--tinta:#e4f6ef;--holo:#a6f0dc"><a href="/es/marea/" data-i="2"><span class="nombre" style="--peso:387;--k:1.06">Marea</span> <span class="titular">El único sitio donde podrías quitarte el casco. Tres minutos.</span> <span class="datos"><span>0,93 g</span> <span>17 °C</span> <span>0,79 UA</span></span></a></li><li class="claro" data-pose="lista" data-i="3" data-cielo="--fondo:#dd9c66;--tinta:#2b0f04;--holo:#481302"><a href="/es/herrumbre/" data-i="3"><span class="nombre" style="--peso:340;--k:0.65">Herrumbre</span> <span class="titular">Todo lo que aterriza aquí acaba del mismo color.</span> <span class="datos"><span>0,38 g</span> <span>−58 °C</span> <span>1,40 UA</span></span></a></li><li data-pose="lista" data-i="4" data-cielo="--fondo:#2d3819;--tinta:#f3f3dc;--holo:#e2ec9e"><a href="/es/coloso/" data-i="4"><span class="nombre" style="--peso:440;--k:1">Coloso</span> <span class="titular">No tiene suelo. Se puede caer en él durante horas.</span> <span class="datos"><span>2,53 g</span> <span>−121 °C</span> <span>3,90 UA</span></span></a></li><li class="claro" data-pose="lista" data-i="5" data-cielo="--fondo:#ccd3e4;--tinta:#131b38;--holo:#24357a"><a href="/es/escarcha/" data-i="5"><span class="nombre" style="--peso:280;--k:0.75">Escarcha</span> <span class="titular">El borde del mapa, por ahora.</span> <span class="datos"><span>0,12 g</span> <span>−214 °C</span> <span>9,20 UA</span></span></a></li></ul>
+  </section>
+  <section class="invita" data-pose="cenit">
+    <i class="espera" aria-hidden="true"></i>
+    <h2 class="titular">Hay una sonda esperando.</h2>
+    <p>Tienes un solo empujón. Mira qué mundo se la queda.</p>
+    <a class="boton" href="/es/gravedad/">Lanzar una sonda</a>
+  </section>
+  <footer class="pie">
+    <p class="titular">ORBITAL es una agencia ficticia.</p>
+    <nav aria-label="Mundos, por distancia a Áncora"><h2>Mundos</h2><a href="/es/brasa/">Brasa</a><a href="/es/salina/">Salina</a><a href="/es/marea/">Marea</a><a href="/es/herrumbre/">Herrumbre</a><a href="/es/coloso/">Coloso</a><a href="/es/escarcha/">Escarcha</a></nav>
+    <dl><div><dt>Planetas</dt><dd>Calculados con shaders y con relieve de verdad. Las vistas fijas del suelo se generaron con IA.</dd></div><div><dt>Órbitas</dt><dd>Kepler y Newton, con números inventados que cuadran entre sí.</dd></div><div><dt>Sonido</dt><dd>Sintetizado en tu navegador, sin grabaciones.</dd></div><div><dt>Letras</dt><dd>Mona Sans y Anybody, con licencia abierta OFL.</dd></div><div><dt>Hecho con</dt><dd>Three.js, GSAP y TypeScript.</dd></div></dl>
+  </footer>
+</main>
+<p class="solo-lectores" id="aviso" role="status" aria-live="polite"></p>
+</body>
+</html>

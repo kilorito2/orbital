@@ -11,7 +11,7 @@ import { fragHorno } from './superficies.mjs';
 
 const franja = process.argv.includes('--franja');
 const ids = process.argv.slice(2).filter((a) => a !== '--franja');
-const W = franja ? 6144 : 4096, H = franja ? 1536 : 2048, B = 512;
+const W = franja ? 8192 : 4096, H = 2048, B = 512;
 const paso = franja ? (2 * Math.PI) / W : Math.PI / H;
 mkdirSync('public/mundos', { recursive: true });
 const nav = await chromium.launch({ channel: 'chrome', headless: true, args: [`--use-angle=${process.env.ANGLE ?? 'gl'}`, '--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -52,9 +52,11 @@ for (const id of ids.length ? ids : ['brasa', 'salina', 'marea', 'herrumbre', 'c
   const t2 = Date.now();
   const raw = { raw: { width: W, height: H, channels: 3 } };
   const sale = (buf, k, w, quality) => sharp(buf, raw).resize(w, (w * H) / W).avif({ quality, effort: 3, chromaSubsampling: '4:4:4' }).toFile(`public/mundos/${id}-${k}-${w}.avif`);
+  // Las texturas grandes van en piezas de 2048: así se suben a la GPU de a poco, sin cortar el viaje.
+  const pieza = (buf, k, n, quality) => sharp(buf, raw).extract({ left: n * 2048, top: 0, width: 2048, height: H }).avif({ quality, effort: 3, chromaSubsampling: '4:4:4' }).toFile(`public/mundos/${id}-${k}-${W}-${n}.avif`);
   const r = await Promise.all(franja
-    ? [sale(color, 'franja-color', 6144, 66), sale(normal, 'franja-normal', 4096, 76), sale(aux, 'franja-aux', 2048, 45), sale(color, 'franja-color', 4096, 60), sale(normal, 'franja-normal', 2048, 72)]
-    : [sale(color, 'color', 4096, 66), sale(aux, 'aux', 2048, 50), sale(color, 'color', 2048, 64), sale(normal, 'normal', 2048, 60), sale(color, 'color', 512, 60), sale(normal, 'normal', 512, 60), sale(aux, 'aux', 512, 50)]);
+    ? [...[0, 1, 2, 3].flatMap((n) => [pieza(color, 'franja-color', n, 64), pieza(normal, 'franja-normal', n, 60)]), sale(color, 'franja-color', 6144, 66), sale(normal, 'franja-normal', 4096, 74), sale(aux, 'franja-aux', 2048, 45), sale(color, 'franja-color', 4096, 60), sale(normal, 'franja-normal', 2048, 72)]
+    : [...[0, 1].flatMap((n) => [pieza(color, 'color', n, 66), pieza(normal, 'normal', n, 64)]), sale(aux, 'aux', 2048, 50), sale(color, 'color', 2048, 64), sale(normal, 'normal', 2048, 60), sale(color, 'color', 512, 60), sale(normal, 'normal', 512, 60), sale(aux, 'aux', 512, 50)]);
   console.log(id, `compila ${t1 - t0} ms, dibuja ${t2 - t1} ms, codifica ${Date.now() - t2} ms ·`, r.map((x) => Math.round(x.size / 1024) + 'K').join(' '), '·', info.slice(0, 60));
 }
 await nav.close();

@@ -67,7 +67,7 @@ export function inicio(): Arranque {
     fuera = true; clearTimeout(limite); clearInterval(reloj);
     caja.classList.add('sale');
     const logo = document.querySelector<SVGElement>('.marca svg');
-    if (!logo) { setTimeout(sacar, 700); return; }
+    if (!logo || !dibujo.getBoundingClientRect().width) { setTimeout(sacar, 700); return; } // sin escena 3D el dibujo no se muestra
     const a = dibujo.getBoundingClientRect(), b = logo.getBoundingClientRect(), op: KeyframeAnimationOptions = { duration: 950, easing: 'cubic-bezier(.65,.05,0,1)', fill: 'forwards' };
     dibujo.querySelector('svg')!.animate([{ strokeWidth: GRUESO }, { strokeWidth: GRUESO_LOGO }], op);
     dibujo.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})` }], op).finished.then(sacar, sacar);

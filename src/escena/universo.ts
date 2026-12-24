@@ -1,16 +1,19 @@
 import * as THREE from 'three';
 import { GM, mundos } from '../datos.mjs';
 import { CAER, T, amortiguar, gsap, limitar, mezclar, quieto } from '../movimiento';
-import { Planeta, compartidos } from './planeta';
+import { Planeta, cargas, compartidos } from './planeta';
 import { anomalia, posicion, puntoOrbita } from './kepler';
 import { FRAG_ESTRELLA, VERT_PLANETA } from './glsl';
 import { ORBITA, trazar } from './vuelo';
+import { Escenario } from './escenario';
+import { cercania } from './momentos';
 
 export type Pose =
   | { tipo: 'mapa' }
   | { tipo: 'cenit' }
   | { tipo: 'mundo'; i: number }
-  | { tipo: 'asoma'; i: number };
+  /** `plano`: en la portada el mundo se ve más de cerca; con «tiro» deja sitio para una órbita entera a su alrededor. */
+  | { tipo: 'asoma'; i: number; plano?: 'tiro' | 'lista' };
 
 interface Encuadre { x: number; y: number; z: number; dist: number; az: number; inc: number; ox: number; oy: number;
   /** Ángulo entre la vertical y la mirada (0 = al centro), desvío lateral y apertura de la lente. */
@@ -50,7 +53,7 @@ export class Universo {
   arrastre = { az: 0, inc: 0, vAz: 0 };
   visible = true;
   private w = 1; private h = 1;
-  private calidad = 1; private lentos = 0;
+  private calidad = 1; private lentos = 0; private fluidos = 0; private techo = 1; private caidas = 0;
   private lineas: THREE.ShaderMaterial[] = [];
   private estrella!: THREE.ShaderMaterial; private brillo!: THREE.ShaderMaterial; private pozo!: THREE.ShaderMaterial; private cielo!: THREE.ShaderMaterial;
   private grupoSol = new THREE.Group();
@@ -58,6 +61,10 @@ export class Universo {
   private raf = 0; private previo = 0;
   private lista = false;
   private fondoClaro = 0;
+  /** El momento propio de cada mundo. Se arma al visitarlo; `escenario` es el que se está viendo. */
+  private escenarios = new Map<number, Escenario>();
+  escenario: Escenario | null = null;
+  private tapa = 0; private tapando: Escenario | null = null;
 
   constructor(private canvas: HTMLCanvasElement, contexto: WebGL2RenderingContext) {
     this.renderer = new THREE.WebGLRenderer({ canvas, context: contexto, antialias: true, alpha: true });
@@ -85,7 +92,13 @@ export class Universo {
   }
 
   /** Terreno fino para volar bajo. */
-  prepararVuelo(i: number) { void this.planetas[i]!.detallarFranja(this.renderer, this.w < 760 || this.renderer.capabilities.maxTextureSize < 8192); }
+  prepararVuelo(i: number) {
+    let e = this.escenarios.get(i);
+    if (!e) this.escenarios.set(i, (e = new Escenario(mundos[i]!.id)));
+    this.escenario = e; void e.preparar(this.renderer, this.w, this.h);
+    this.planetas.forEach((p, k) => { if (k !== i) p.aligerar(); });
+    void this.planetas[i]!.detallarFranja(this.renderer, this.w < 760 || this.renderer.capabilities.maxTextureSize < 8192);
+  }
   detallar(i: number) {
     void this.planetas[i]!.vestir(this.renderer, this.w < 760 || this.renderer.capabilities.maxTextureSize < 4096 ? 2048 : 4096);
   }
@@ -94,7 +107,7 @@ export class Universo {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.w = w; this.h = h;
-    const dpr = Math.min(devicePixelRatio, w < 760 ? 1.75 : 2) * this.calidad;
+    const dpr = Math.min(devicePixelRatio, 3) * this.calidad; // nativa: solo baja si la placa no llega
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     compartidos.uListo.value = dpr; // convierte píxel de dispositivo a CSS en la trama
@@ -208,6 +221,8 @@ export class Universo {
     // La cámara se pone a un costado de la luz: queda un gajo de noche que da volumen.
     const luz = Math.atan2(-g.x, -g.z);
     const anillo = p.i === 4 ? 1.5 : 1;
+    if (p.tipo === 'asoma' && p.plano === 'tiro') return { x: g.x, y: 0, z: g.z, dist: r * Math.max(6, (alto ? 5.3 : 4.4) / asp), az: luz + FRENTE_ASOMA, inc: 82 * RAD, ox: alto ? 0 : limitar((asp - 0.9) * 0.28, 0, 0.21), oy: alto ? 0.13 : -0.02, ...FRENTE };
+    if (p.tipo === 'asoma' && p.plano === 'lista') return { x: g.x, y: 0, z: g.z, dist: r * Math.max(4.6, (alto ? 4 : 3.4) / asp) * anillo, az: luz + FRENTE_MUNDO, inc: (p.i === 4 ? 74 : 82) * RAD, ox: alto ? 0 : limitar((asp - 0.9) * 0.28, 0, 0.21), oy: alto ? 0.17 : 0.02, ...FRENTE };
     if (p.tipo === 'asoma') return { x: g.x, y: 0, z: g.z, dist: r * 11 * anillo * (alto ? 1.5 : 1), az: luz + FRENTE_ASOMA, inc: 80 * RAD, ox: alto ? 0 : 0.24, oy: alto ? 0.2 : 0, ...FRENTE };
     // Con cielo claro el nombre va en tinta oscura: en vertical el globo se encoge para no ponerle la noche detrás.
     const oscuroSobreClaro = alto && ['salina', 'herrumbre', 'escarcha'].includes(mundos[p.i]!.id);
@@ -218,7 +233,9 @@ export class Universo {
     const s = this.encuadre({ tipo: 'asoma', i: v.sig });
     const c = trazar(v.t, { r, alto, anillo: p.i === 4, lejos: Math.max(15, mundos[p.i]!.carta.a * 2.5) * (alto ? 1.7 : 1), llegada: { dist: llega.dist, inc: llega.inc / RAD, ox: llega.ox, oy: llega.oy }, siguiente: s });
     v.carta = c.carta; v.foco = c.foco;
-    const dist = Math.exp(c.d); v.d = dist / r;
+    // Antes de entrar en su momento la cámara baja de verdad hasta el borde del planeta.
+    const baja = this.escenario?.id === mundos[p.i]!.id ? cercania(this.escenario.p) : 0;
+    const dist = mezclar(Math.exp(c.d), r * 1.09, baja); v.d = dist / r;
     const k = c.haciaSol, x = g.x * (1 - k), z = g.z * (1 - k), f = c.foco;
     // Al cambiar de mundo la cámara gira por el lado corto, y ya empezado el giro no cambia de lado.
     const corto = ((((s.az - llega.az + Math.PI) % TAU) + TAU) % TAU) - Math.PI, b = limitar((v.t - ORBITA.de) / (ORBITA.a - ORBITA.de));
@@ -239,11 +256,11 @@ export class Universo {
     const cerca = p.tipo === 'mundo' || p.tipo === 'asoma';
     this.cartaMeta = cerca ? 0 : 1;
     if (p.tipo !== 'mapa') { this.arrastre.vAz = 0; }
-    if (cerca) { const q = this.planetas[p.i]!; this.detallar(p.i); if (p.tipo === 'mundo') { q.vYaw = q.vPitch = 0; } }
+    if (cerca) { const q = this.planetas[p.i]!; if (p.tipo === 'asoma' && p.plano) void q.vestir(this.renderer, 2048); else this.detallar(p.i); if (p.tipo === 'mundo') { q.vYaw = q.vPitch = 0; } }
     this.planetas.forEach((q) => (q.barridoMeta = 0));
     gsap.killTweensOf(this.viaje);
     if (corte || quieto()) {
-      this.desde = null; this.viaje.t = 1; this.carta = this.cartaMeta;
+      this.desde = null; this.viaje.t = 1; this.carta = this.cartaMeta; cargas.esperan = false;
       this.paso(0);
       return Promise.resolve();
     }
@@ -254,8 +271,8 @@ export class Universo {
     const distinto = cerca && 'i' in antes && (enSiguiente ? this.vuelo.sig : antes.i) !== p.i;
     this.viaje.giro = p.tipo === 'mundo' && antes.tipo !== 'asoma' && !enSiguiente ? -1.1 : 0;
     this.viaje.salto = distinto ? (p.tipo === 'mundo' ? 2.5 : 1.5) : 0; // de mundo a mundo hay que salir del pozo antes de caer en otro
-    this.viaje.t = 0;
-    return new Promise((ok) => { gsap.to(this.viaje, { t: 1, duration: dur, ease: CAER, onComplete: () => ok(), onInterrupt: () => ok() }); });
+    this.viaje.t = 0; cargas.esperan = true;
+    return new Promise((ok) => { gsap.to(this.viaje, { t: 1, duration: dur, ease: CAER, onComplete: () => { cargas.esperan = false; ok(); }, onInterrupt: () => ok() }); });
   }
 
   private ubicar(dt: number) {
@@ -309,10 +326,22 @@ export class Universo {
     this.raf = requestAnimationFrame(this.bucle);
     const real = (t - this.previo) / 1000;
     this.previo = t;
-    this.lentos = real > 0.024 && real < 0.25 ? this.lentos + 1 : 0;
-    if (this.lentos > 40 && this.calidad > 0.55) { this.calidad -= 0.2; this.lentos = 0; this.medir(); }
+    this.nivelar(real);
     this.paso(limitar(real, 0, 0.05)); // el primer cuadro puede venir fechado antes que el arranque
   };
+
+  /**
+   * La resolución es la de la pantalla. Si la placa no llega se baja de a poco, y cuando afloja se vuelve a subir:
+   * una carga o un tirón no dejan toda la visita borrosa. Si subir falla, se espera cada vez más para reintentar.
+   */
+  private nivelar(real: number) {
+    if (real > 0.25) return; // volvió de otra pestaña
+    const lento = real > 0.0235, h = this.tapa === 1 ? this.tapando : null;
+    this.lentos = lento ? this.lentos + 1 : Math.max(0, this.lentos - 0.34); this.fluidos = lento ? 0 : this.fluidos + 1;
+    const ahora = h ? h.nitidez : this.calidad, poner = (x: number) => { if (h) h.nitidez = x; else { this.calidad = x; this.medir(); } this.lentos = this.fluidos = 0; };
+    if (this.lentos > (h ? 14 : 34) && ahora > 0.5) { this.techo = ahora; this.caidas++; poner(Math.max(0.5, ahora * 0.86)); }
+    else if (ahora < 1 && this.fluidos > 150 * (ahora * 1.12 >= this.techo ? 2 ** Math.min(this.caidas, 5) : 1)) poner(Math.min(1, ahora * 1.12));
+  }
 
   paso(dt: number) {
     const calma = quieto();
@@ -370,7 +399,12 @@ export class Universo {
 
     this.ubicar(dt);
     this.oyentes.forEach((f) => f(dt));
-    this.renderer.render(this.escena, this.camara);
+    const h = this.escenario, aqui = h && vuela && this.pose.tipo === 'mundo' && h.id === mundos[this.pose.i]!.id ? h.alfa : 0;
+    h?.esperar(dt);
+    // Si alguien se va a otro mundo en pleno momento, esa misma escena se disipa: la nueva puede no estar lista.
+    if (aqui > 0) { this.tapa = aqui; this.tapando = h; } else this.tapa = this.tapa > 0.01 && dt ? amortiguar(this.tapa, 0, 5, dt) : 0;
+    if (this.tapa < 1) this.renderer.render(this.escena, this.camara);
+    if (this.tapa > 0) this.tapando!.dibujar(this.renderer, this.w, this.h, dt, this.tapa); else { this.tapando?.soltar(); this.tapando = null; }
   }
 
   /** Longitud que queda de frente a la cámara, en grados. */

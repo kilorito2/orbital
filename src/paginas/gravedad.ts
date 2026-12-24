@@ -1,61 +1,32 @@
 import type { Universo } from '../escena/universo';
 import { DIAS_POR_UNIDAD, GM, mundos } from '../datos.mjs';
 import { amortiguar, limitar, quieto, separar } from '../movimiento';
-import { ESTACION, estacion, posicion, type Punto } from '../escena/kepler';
+import { num, raiz, textos as traducir } from '../idioma';
+import { ESTACION, estacion } from '../escena/kepler';
+import { PASO, avanzar, choque, cuerpos, mover, type Sonda } from '../escena/fisica';
+import { sonar } from '../sonido';
 
-const MAX = 300, PASO = 0.02, RITMO = 5; // unidades de carta por segundo
+const MAX = 300, RITMO = 5; // unidades de carta por segundo
 const V_KMS = 30 / Math.sqrt(GM / 5.6); // la órbita de Marea va a unos 30 km/s
 const FUERZA_MAX = 0.62;
-const R_SOL = 0.55, BORDE = 26;
 const enColor = '#ff7a4d';
 
-interface Sonda { x: number; z: number; vx: number; vz: number; viva: boolean }
-
-/**
- * Aceleración sobre una sonda: Áncora más los seis mundos en su posición de ese instante.
- * La sonda no tiene masa suficiente para mover a nadie, así que es una partícula de prueba.
- */
-const cuerpos: Punto[] = mundos.map(() => ({ x: 0, z: 0 }));
-let ax = 0, az = 0;
-function acelerar(x: number, z: number) {
-  const r2 = x * x + z * z + 0.01, k = GM / (r2 * Math.sqrt(r2));
-  ax = -x * k; az = -z * k;
-  for (let i = 0; i < 6; i++) {
-    const c = cuerpos[i]!, dx = c.x - x, dz = c.z - z, d2 = dx * dx + dz * dz + 0.004, q = mundos[i]!.carta.gm / (d2 * Math.sqrt(d2));
-    ax += dx * q; az += dz * q;
-  }
-}
-const mover = (t: number) => { for (let i = 0; i < 6; i++) posicion(i, t, cuerpos[i]!); };
-/** Verlet de velocidad: conserva la energía, así las órbitas no se inflan solas. */
-function avanzar(s: Sonda, dt: number) {
-  acelerar(s.x, s.z);
-  const hx = s.vx + ax * dt * 0.5, hz = s.vz + az * dt * 0.5;
-  s.x += hx * dt; s.z += hz * dt;
-  acelerar(s.x, s.z);
-  s.vx = hx + ax * dt * 0.5; s.vz = hz + az * dt * 0.5;
-}
-/** -1 sigue, 0–5 tocó un mundo, 6 cayó en Áncora, 7 se fue. */
-function choque(s: Sonda): number {
-  const r = Math.hypot(s.x, s.z);
-  if (r < R_SOL) return 6;
-  if (r > BORDE) return 7;
-  for (let i = 0; i < 6; i++) if (Math.hypot(cuerpos[i]!.x - s.x, cuerpos[i]!.z - s.z) < mundos[i]!.carta.r * 1.05) return i;
-  return -1;
-}
-
 export function gravedad(u: Universo | null): () => void {
+  let L = traducir();
   const $ = <E extends Element>(q: string) => document.querySelector<E>(q)!;
   const lienzo = $<HTMLCanvasElement>('#trazos'), ctx = lienzo.getContext('2d')!, mesa = $<HTMLElement>('.mesa');
   const rumbo = $<HTMLInputElement>('#rumbo'), fuerza = $<HTMLInputElement>('#fuerza'), form = $<HTMLFormElement>('#lanzador'), botonEnjambre = $<HTMLButtonElement>('#enjambre');
   const oRumbo = $('#o-rumbo'), oFuerza = $('#o-fuerza'), lDias = $('#l-dias'), lVel = $('#l-vel'), lRoce = $('#l-roce'), parte = $<HTMLElement>('#parte');
   const nombres = [...document.querySelectorAll<HTMLElement>('.nombres-mesa li')], cajas = nombres.map((el) => ({ x: 0, y: 0, w: el.offsetWidth, dy: 0 }));
   if (!u) {
-    if (document.documentElement.classList.contains('sin-escena')) parte.textContent = 'La simulación necesita WebGL y este navegador no lo tiene activado.';
+    if (document.documentElement.classList.contains('sin-escena')) parte.textContent = L.sinGL;
     form.querySelectorAll('input,button').forEach((e) => ((e as HTMLInputElement).disabled = true));
-    return () => {};
+    const alTraducir = () => { if (document.documentElement.classList.contains('sin-escena')) parte.textContent = traducir().sinGL; };
+    document.addEventListener('idioma', alTraducir);
+    return () => document.removeEventListener('idioma', alTraducir);
   }
   form.querySelectorAll('input,button').forEach((e) => ((e as HTMLInputElement).disabled = false));
-  parte.textContent = 'Lista en la Estación Cero.';
+  parte.textContent = L.lista;
   const fin: Array<() => void> = [];
   const oir = (el: EventTarget, ev: string, f: (e: any) => void, o?: AddEventListenerOptions) => { el.addEventListener(ev, f, o); fin.push(() => el.removeEventListener(ev, f, o)); };
 
@@ -64,7 +35,7 @@ export function gravedad(u: Universo | null): () => void {
   let esc = 1, ox = 0, oy = 0, asentada = false;
   const v = u.sol.value.clone();
   const calibrar = () => { const o = u.proyectar(v.set(0, 0, 0)), p = u.proyectar(v.set(10, 0, 0)); const e = Math.hypot(p.x - o.x, p.y - o.y) / 10; asentada = Math.abs(e - esc) < 0.02 && Math.abs(o.x - ox) < 0.3 && Math.abs(o.y - oy) < 0.3; esc = e; ox = o.x; oy = o.y; };
-  const medir = () => { w = lienzo.clientWidth; h = lienzo.clientHeight; dpr = Math.min(2, devicePixelRatio); lienzo.width = w * dpr; lienzo.height = h * dpr; huella.width = w * dpr; huella.height = h * dpr; };
+  const medir = () => { w = lienzo.clientWidth; h = lienzo.clientHeight; dpr = Math.min(3, devicePixelRatio); lienzo.width = w * dpr; lienzo.height = h * dpr; huella.width = w * dpr; huella.height = h * dpr; };
   const X = (x: number) => ox + x * esc, Y = (z: number) => oy + z * esc;
 
   // Las estelas del enjambre se acumulan en un lienzo aparte que se va borrando.
@@ -102,22 +73,25 @@ export function gravedad(u: Universo | null): () => void {
     rumbo.value = String(elegido[0]); fuerza.value = String(elegido[1]);
   };
   let elegido: [number, number] = [12, 24];
-  const textos = () => { oRumbo.textContent = `${rumbo.value}°`; oFuerza.textContent = `${((fuerza.valueAsNumber / 100) * FUERZA_MAX * V_KMS).toFixed(1).replace('.', ',')} km/s`; sucio = true; };
+  const textos = () => { oRumbo.textContent = `${rumbo.value}°`; oFuerza.textContent = `${num((fuerza.valueAsNumber / 100) * FUERZA_MAX * V_KMS, 1)} km/s`; sucio = true; };
   mover(u.tiempo); sugerir(); textos();
 
-  const decir = (html: string) => { parte.innerHTML = html; };
+  // El parte se guarda como función: al cambiar de idioma se vuelve a decir lo mismo.
+  let dicho = () => L.lista, ultimos = 0;
+  const decir = (f: () => string) => { dicho = f; parte.innerHTML = f(); };
   const dias = () => Math.round((u.tiempo - t0) * DIAS_POR_UNIDAD);
-  const enDias = (d: number) => (d > 730 ? `${(d / 365.25).toFixed(1).replace('.', ',')} años` : `${d} días`);
+  const enDias = (d: number) => (d > 730 ? L.anios(num(d / 365.25, 1)) : L.dias(d));
 
-  const lanzar = () => { enjambre = []; sonda = empujon(); t0 = u.tiempo; roces = new Set(); traza = [sonda.x, sonda.z]; sobra = 0; lRoce.textContent = 'Nada todavía'; decir('En caída libre.'); hx.clearRect(0, 0, huella.width, huella.height); };
+  const lanzar = () => { sonar('lanza'); enjambre = []; sonda = empujon(); t0 = u.tiempo; roces = new Set(); traza = [sonda.x, sonda.z]; sobra = 0; lRoce.textContent = L.nada; decir(() => L.libre); hx.clearRect(0, 0, huella.width, huella.height); };
   const soltarEnjambre = () => {
+    sonar('lanza');
     sonda = null; traza = []; llegadas.fill(0); t0 = u.tiempo; sobra = 0;
     const n = u.movil ? 160 : MAX, base = empujon(), e = estacion(u.tiempo);
     const f = Math.hypot(base.vx - e.vx, base.vz - e.vz), a = Math.atan2(base.vz - e.vz, base.vx - e.vx);
     // Un abanico de 40°: las vecinas salen casi idénticas y aun así acaban en sitios opuestos.
     enjambre = Array.from({ length: n }, (_, k) => { const q = k / (n - 1) - 0.5, b = a + q * 0.7, g = f * (1 + Math.sin(k * 2.4) * 0.1); return { x: e.x, z: e.z, vx: e.vx + Math.cos(b) * g, vz: e.vz + Math.sin(b) * g, viva: true }; });
     hx.clearRect(0, 0, huella.width, huella.height);
-    lRoce.textContent = '—'; decir(`${n} sondas en abanico.`);
+    lRoce.textContent = '—'; decir(() => L.abanico(n));
   };
   oir(form, 'submit', (e: Event) => { e.preventDefault(); lanzar(); });
   oir(botonEnjambre, 'click', soltarEnjambre);
@@ -147,9 +121,9 @@ export function gravedad(u: Universo | null): () => void {
   oir(lienzo, 'pointerup', () => alzar(true)); oir(lienzo, 'pointercancel', () => alzar(false));
 
   const final = (c: number) => {
-    const d = enDias(dias());
-    if (c < 6) decir(`Llegaste a ${mundos[c]!.nombre} en ${d}, con un solo empujón. <a href="/${mundos[c]!.id}/">Bajar a ${mundos[c]!.nombre}</a>`);
-    else decir(c === 6 ? `Áncora se quedó con tu sonda a los ${d}. Prueba con menos ángulo hacia dentro.` : `Tu sonda dejó el sistema a los ${d}. No volverá, pero tampoco se detendrá.`);
+    const d = dias();
+    if (c < 6) decir(() => `${L.llegaste(mundos[c]!.nombre, enDias(d))} <a href="${raiz()}/${mundos[c]!.id}/">${L.bajar(mundos[c]!.nombre)}</a>`);
+    else decir(() => (c === 6 ? L.ancora(enDias(d)) : L.fuera(enDias(d))));
   };
 
   const simular = (dt: number) => {
@@ -171,10 +145,11 @@ export function gravedad(u: Universo | null): () => void {
 
   let reloj = 0, borrar = 0;
   const resumen = () => {
-    const vivas = enjambre.filter((s) => s.viva).length, t = mundos.map((m, i) => (llegadas[i] ? `${m.nombre} ${llegadas[i]}` : '')).filter(Boolean);
-    if (llegadas[6]) t.push(`Áncora ${llegadas[6]}`); if (llegadas[7]) t.push(`se fueron ${llegadas[7]}`);
-    if (!vivas) decir(`Ninguna sigue cayendo. ${t.join(', ')}.`);
-    else if (t.length) decir(`${vivas} siguen cayendo. ${t.join(', ')}.`);
+    const vivas = enjambre.filter((s) => s.viva).length, hubo = llegadas.some(Boolean);
+    const lista = () => { const t = mundos.map((m, i) => (llegadas[i] ? `${m.nombre} ${llegadas[i]}` : '')).filter(Boolean);
+    if (llegadas[6]) t.push(`Áncora ${llegadas[6]}`); if (llegadas[7]) t.push(L.fueron(llegadas[7]!)); return t.join(', '); };
+    if (!vivas) decir(() => `${L.ninguna} ${lista()}.`);
+    else if (hubo) decir(() => `${L.siguen(vivas)} ${lista()}.`);
   };
 
   const antes = u.velocidad; u.velocidad = 0;
@@ -230,10 +205,11 @@ export function gravedad(u: Universo | null): () => void {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill();
       if (!sonda.viva) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke(); }
     }
-    if (sonda?.viva || enjambre.length) lDias.textContent = enDias(dias());
+    if (sonda?.viva || enjambre.length) lDias.textContent = enDias((ultimos = dias()));
     const q = sonda ?? empujon();
     if (!enjambre.length) { suave = amortiguar(suave, Math.hypot(q.vx, q.vz) * V_KMS, 12, dt || 1); lVel.textContent = `${suave.toFixed(0)} km/s`; }
   }));
+  oir(document, 'idioma', () => { L = traducir(); textos(); parte.innerHTML = dicho(); if (sonda || enjambre.length) lDias.textContent = enDias(ultimos); if (sonda && !roces.size) lRoce.textContent = L.nada; });
   let suave = 30;
   return () => fin.forEach((f) => f());
 }
